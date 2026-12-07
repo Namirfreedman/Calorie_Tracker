@@ -68,6 +68,7 @@
   }
 
   html, body {
+    overscroll-behavior: none;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -227,6 +228,7 @@
     padding: 3px 0;
     gap: 2px;
   }
+  .fb-nav-item, .btn-icon-top, .btn-nav-circle { touch-action: manipulation; }
   .fb-nav-item .fb-icon { font-size: 1.3rem; line-height: 1; }
   .fb-nav-item .fb-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.4px; }
   .fb-nav-item.active { color: var(--accent-primary); }
@@ -1584,7 +1586,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.7';
+  const APP_VERSION = '1.8';
 
   /* תאריך מקומי (לא UTC) — כדי שהיום יתחלף בחצות שעון ישראל ולא ב-02:00/03:00 */
   function toLocalDateStr(d) {
@@ -1661,8 +1663,13 @@
       setIndicatorDirectPosition(index * 100);
       updateActiveNavTab(index);
 
+      // לא משתמשים ב-scrollIntoView: באייפון הוא מזיז גם את העמוד כולו,
+      // ואז הלחיצות על הסרגלים העליונים "מפספסות". גוללים רק את המחוון.
       slider.style.scrollBehavior = 'auto';
-      screens[index].scrollIntoView({ inline: 'start' });
+      slider.scrollTo({ left: -index * slider.clientWidth, behavior: 'auto' });
+      if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) {
+        window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
+      }
       
       scrollReleaseTimer = setTimeout(() => {
         slider.style.scrollBehavior = 'smooth';
@@ -4153,6 +4160,15 @@
     });
   }
   runCloudStartupSync().then(ensureWeeklyBackup);
+
+  // אייפון: אם העמוד כולו זז (למשל אחרי סגירת מקלדת) — מחזירים אותו למקום כדי שהלחיצות למעלה יעבדו
+  function pinPageToTop() {
+    if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) {
+      window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
+    }
+  }
+  window.addEventListener('scroll', pinPageToTop);
+  document.addEventListener('focusout', () => setTimeout(pinPageToTop, 100));
 
   // Service Worker: האפליקציה נפתחת מיידית מהמטמון, ומתעדכנת ברקע
   if ('serviceWorker' in navigator) {
