@@ -1087,6 +1087,41 @@
     cursor: pointer; 
   }
 
+  /* === הגדרות: סעיפים ממוספרים, עיצוב אחיד === */
+  .set-section { border: 1.5px solid var(--card-border); border-radius: 16px; background: #fff; overflow: hidden; flex-shrink: 0; }
+  .set-head {
+    width: 100%; display: flex; align-items: center; gap: 10px;
+    background: transparent; border: none; padding: 13px 14px; cursor: pointer;
+    font-size: 0.95rem; font-weight: 800; color: var(--text-main); text-align: right;
+  }
+  .set-num {
+    flex: 0 0 24px; height: 24px; border-radius: 50%;
+    background: var(--tint-blue-bg); color: var(--accent-primary); border: 1.5px solid var(--tint-blue-border);
+    font-size: 0.8rem; font-weight: 900; display: flex; align-items: center; justify-content: center;
+  }
+  .set-title { flex: 1; }
+  .set-chev { font-size: 0.75rem; color: var(--text-subtle); transition: transform 0.2s; }
+  .set-section.open { border-color: var(--tint-blue-border); }
+  .set-section.open .set-head { background: var(--primary-surface); color: var(--accent-primary); }
+  .set-section.open .set-chev { transform: rotate(180deg); }
+  .set-body { display: none; padding: 12px 14px 14px; flex-direction: column; gap: 10px; text-align: right; }
+  .set-section.open .set-body { display: flex; }
+  .set-hint { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; line-height: 1.45; }
+  .set-label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+  .set-row { display: flex; gap: 8px; }
+  .set-row > * { flex: 1; min-width: 0; }
+  .set-input { width: 100%; font-size: 0.95rem; }
+  .set-body .date-dmy-wrap { margin-bottom: 0; }
+  .set-btn {
+    width: 100%; border-radius: 12px; padding: 11px 12px; cursor: pointer;
+    font-size: 0.92rem; font-weight: 800;
+    background: var(--tint-blue-bg); color: var(--tint-blue-text);
+    border: 1.5px solid var(--tint-blue-border); box-shadow: 0 2px 0 var(--tint-blue-shadow);
+  }
+  .set-btn:active { transform: translateY(2px); box-shadow: none; }
+  .set-btn-save { background: var(--tint-green-bg); color: var(--tint-green-text); border-color: var(--tint-green-border); box-shadow: 0 2px 0 var(--tint-green-shadow); }
+  .set-body .archive-viewer-box { margin-top: 0; }
+
   .btn-setting-accordion {
     background: var(--neutral-btn-bg);
     color: var(--text-main);
@@ -1459,60 +1494,87 @@
     </div>
 
     <div class="modal-scrollable-body" id="settingsScrollBody">
-      <button type="button" class="btn-setting-accordion" id="btnAccordionGoals" onclick="toggleSettingAccordion('goals')">
-        <span></span>
-        <span class="accordion-title-center">🎯 מטרות ותוכנית</span>
-        <span id="chevronSettingGoals" style="font-size:0.8rem;">▼</span>
-      </button>
-
-      <div class="setting-accordion-drawer" id="drawerSettingGoals">
-        <div style="margin-bottom:10px;">
-          <select id="userGoalTypeSelect" style="font-weight:700;">
+      <div class="set-section" id="setSec_goals">
+        <button type="button" class="set-head" onclick="toggleSettingAccordion('goals')">
+          <span class="set-num">1</span>
+          <span class="set-title">🎯 מטרות ותוכנית</span>
+          <span class="set-chev">▼</span>
+        </button>
+        <div class="set-body">
+          <div class="set-hint">סוג התוכנית, יעדים יומיים ותאריך התחלה.</div>
+          <label class="set-label">סוג תוכנית</label>
+          <select id="userGoalTypeSelect" class="set-input">
             <option value="cut">חיטוב (גירעון קלורי)</option>
             <option value="bulk">מסה (עודף קלורי)</option>
             <option value="maintain">ניטרלי / שמירה</option>
           </select>
+          <div class="set-row">
+            <div><label class="set-label">יעד קלוריות</label><input type="number" id="targetCalInput" class="set-input" placeholder="1800"></div>
+            <div><label class="set-label">יעד חלבון (ג')</label><input type="number" id="targetProInput" class="set-input" placeholder="140"></div>
+          </div>
+          <label class="set-label">תאריך התחלה (יום / חודש / שנה)</label>
+          <div class="date-dmy-wrap">
+            <input type="number" id="startDayInput" class="set-input" placeholder="יום" style="width:64px;" min="1" max="31">
+            <input type="number" id="startMonthInput" class="set-input" placeholder="חודש" style="width:64px;" min="1" max="12">
+            <input type="number" id="startYearInput" class="set-input" placeholder="שנה" style="width:84px;" min="2020" max="2035">
+          </div>
+          <button class="set-btn set-btn-save" onclick="updateTargets()">💾 שמור</button>
         </div>
-
-        <div class="input-row" style="margin-bottom:10px;">
-          <input type="number" id="targetCalInput" placeholder="יעד קלוריות">
-          <input type="number" id="targetProInput" placeholder="יעד חלבון (ג')">
-        </div>
-
-        <div style="font-size:0.82rem; color:var(--text-muted); font-weight:700; margin-bottom:6px;">
-          תאריך התחלת התוכנית (יום / חודש / שנה):
-        </div>
-        <div class="date-dmy-wrap">
-          <input type="number" id="startDayInput" placeholder="יום" style="width:64px;" min="1" max="31">
-          <input type="number" id="startMonthInput" placeholder="חודש" style="width:64px;" min="1" max="12">
-          <input type="number" id="startYearInput" placeholder="שנה" style="width:84px;" min="2020" max="2035">
-        </div>
-
-        <button class="btn-save-goals-compact" onclick="updateTargets()">שמור יעדים ומטרה</button>
       </div>
-
-      <button class="btn-tint btn-tint-pair-top" onclick="openMenuImportFromSettings()">📋 ייבוא תפריט מטקסט</button>
-
-      <button class="btn-tint btn-tint-pair-top" onclick="changeSyncKey()">🔑 מפתח סנכרון ענן</button>
-
-      <button class="btn-tint btn-tint-pair-top" onclick="inspectCloudData()">🩺 בדיקה ושחזור מהענן</button>
-
-      <button class="btn-tint btn-tint-pair-top" onclick="restoreWeeklyBackup()">🗓 שחזור מגיבוי שבועי</button>
-
-      <div style="display:flex; gap:8px;">
-        <button class="btn-tint btn-tint-pair-top" style="flex:1;" onclick="exportBackupTxt()">ייצוא גיבוי</button>
-        <button class="btn-tint btn-tint-pair-top" style="flex:1;" onclick="document.getElementById('importFile').click()">ייבוא גיבוי</button>
-        <input type="file" id="importFile" style="display: none;" onchange="importBackupTxt(event)" accept=".txt">
-      </div>
-
-      <div style="background:#fbfbfc; border:1.5px solid var(--card-border); border-radius:18px; padding:14px;">
-        <div style="font-size:0.88rem; font-weight:800; color:var(--accent-primary); margin-bottom:4px;">🗄 ארכיון היסטוריה תמידי</div>
-        <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;" id="archiveCountText">שמירה מלאה של כל ההזנות.</div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn-tint btn-tint-pair-top" style="flex:1;" onclick="toggleArchiveViewer()">👁️ צפייה</button>
-          <button class="btn-tint btn-tint-pair-top" style="flex:1;" onclick="exportArchiveOnly()">📥 הורד TXT</button>
+      <div class="set-section" id="setSec_archive">
+        <button type="button" class="set-head" onclick="toggleSettingAccordion('archive')">
+          <span class="set-num">2</span>
+          <span class="set-title">🗄 היסטוריית אוכל (ארכיון)</span>
+          <span class="set-chev">▼</span>
+        </button>
+        <div class="set-body">
+          <div class="set-hint" id="archiveCountText">שמירה מלאה של כל ההזנות.</div>
+          <div class="set-row">
+            <button class="set-btn" onclick="toggleArchiveViewer()">👁️ צפייה</button>
+            <button class="set-btn" onclick="exportArchiveOnly()">📥 הורדה לקובץ</button>
+          </div>
+          <div class="archive-viewer-box" id="archiveViewerBox"></div>
         </div>
-        <div class="archive-viewer-box" id="archiveViewerBox"></div>
+      </div>
+      <div class="set-section" id="setSec_bulk">
+        <button type="button" class="set-head" onclick="toggleSettingAccordion('bulk')">
+          <span class="set-num">3</span>
+          <span class="set-title">📋 ייבוא מנות מטקסט</span>
+          <span class="set-chev">▼</span>
+        </button>
+        <div class="set-body">
+          <div class="set-hint">הדבק שורה לכל מנה (מופרד בפסיק):<br><code>שם, קלוריות, חלבון, קטגוריה</code></div>
+          <textarea id="bulkMenuInput" class="set-input" rows="4" placeholder="טופו צרוב, 350, 27, ארוחת ערב"></textarea>
+          <button class="set-btn" onclick="processBulkMenu()">➕ הוסף למאגר</button>
+        </div>
+      </div>
+      <div class="set-section" id="setSec_files">
+        <button type="button" class="set-head" onclick="toggleSettingAccordion('files')">
+          <span class="set-num">4</span>
+          <span class="set-title">💾 גיבוי לקובץ</span>
+          <span class="set-chev">▼</span>
+        </button>
+        <div class="set-body">
+          <div class="set-hint">שמירת כל הנתונים לקובץ בטלפון, או טעינה מקובץ כזה.</div>
+          <div class="set-row">
+            <button class="set-btn" onclick="exportBackupTxt()">📤 שמור לקובץ</button>
+            <button class="set-btn" onclick="document.getElementById('importFile').click()">📥 טען מקובץ</button>
+          </div>
+          <input type="file" id="importFile" style="display: none;" onchange="importBackupTxt(event)" accept=".txt">
+        </div>
+      </div>
+      <div class="set-section" id="setSec_cloud">
+        <button type="button" class="set-head" onclick="toggleSettingAccordion('cloud')">
+          <span class="set-num">5</span>
+          <span class="set-title">☁️ ענן ושחזור</span>
+          <span class="set-chev">▼</span>
+        </button>
+        <div class="set-body">
+          <div class="set-hint">הנתונים נשמרים בענן אוטומטית. גיבוי שבועי נוצר בכל יום ראשון.</div>
+          <button class="set-btn" onclick="inspectCloudData()">🩺 בדיקה ושחזור מהענן</button>
+          <button class="set-btn" onclick="restoreWeeklyBackup()">🗓 שחזור מגיבוי שבועי</button>
+          <button class="set-btn" onclick="changeSyncKey()">🔑 מפתח סנכרון</button>
+        </div>
       </div>
 
       <div id="appVersionText" style="text-align:center; font-size:0.75rem; color:var(--text-subtle); padding:4px 0 2px;"></div>
@@ -1520,27 +1582,9 @@
   </div>
 </div>
 
-<!-- Modal: Import Menu -->
-<div class="modal-overlay" id="menuImportModal" onclick="closeMenuImportModal(event)">
-  <div class="modal-box" onclick="event.stopPropagation()">
-    <div class="modal-header-bar">
-      <h3>📋 ייבוא מנות מטקסט</h3>
-      <button class="modal-close-btn" onclick="closeMenuImportModal()">✕</button>
-    </div>
-    <div class="modal-scrollable-body">
-      <div style="font-size:0.8rem; color:var(--text-muted);">
-        הדבק שורות (פסיק או טאב):<br>
-        <code>שם המנה, קלוריות, חלבון, קטגוריה</code>
-      </div>
-      <textarea id="bulkMenuInput" rows="5" placeholder="טופו צרוב, 350, 27, ארוחת ערב"></textarea>
-      <button class="btn-tint btn-tint-primary" onclick="processBulkMenu()">טען מנות למאגר</button>
-    </div>
-  </div>
-</div>
-
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.6';
+  const APP_VERSION = '1.7';
 
   /* תאריך מקומי (לא UTC) — כדי שהיום יתחלף בחצות שעון ישראל ולא ב-02:00/03:00 */
   function toLocalDateStr(d) {
@@ -1681,16 +1725,12 @@
   const customUnitWeightRow = document.getElementById('customUnitWeightRow');
   const customUnitGramsInput = document.getElementById('customUnitGramsInput');
 
-  function toggleSettingAccordion(type) {
-    const btn = document.getElementById('btnAccordionGoals');
-    const drawer = document.getElementById('drawerSettingGoals');
-    const chevron = document.getElementById('chevronSettingGoals');
-
-    const isOpen = drawer.style.display === 'block';
-    drawer.style.display = isOpen ? 'none' : 'block';
-    chevron.textContent = isOpen ? '▼' : '▲';
-    if (isOpen) btn.classList.remove('active');
-    else btn.classList.add('active');
+  /* הגדרות: רק סעיף אחד פתוח בכל פעם */
+  function toggleSettingAccordion(key) {
+    const sec = document.getElementById('setSec_' + key);
+    const willOpen = !sec.classList.contains('open');
+    document.querySelectorAll('.set-section.open').forEach(el => el.classList.remove('open'));
+    if (willOpen) sec.classList.add('open');
   }
 
   function togglePoolOptionsDrawer() {
@@ -3908,17 +3948,6 @@
     }
   }
 
-  function openMenuImportFromSettings() {
-    document.getElementById('settingsModal').style.display = 'none';
-    document.getElementById('menuImportModal').style.display = 'flex';
-  }
-  function closeMenuImportModal(e) { 
-    if (!e || e.target === document.getElementById('menuImportModal') || e.target.classList.contains('modal-close-btn')) {
-      document.getElementById('menuImportModal').style.display = 'none'; 
-      document.getElementById('settingsModal').style.display = 'flex';
-    }
-  }
-
   function processBulkMenu() {
     const rawText = document.getElementById('bulkMenuInput').value.trim();
     if (!rawText) return;
@@ -3942,7 +3971,6 @@
     });
     if (count > 0) {
       document.getElementById('bulkMenuInput').value = '';
-      closeMenuImportModal();
       renderPresets();
       saveData();
       alert(`נוספו ${count} מנות!`);
