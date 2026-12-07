@@ -1540,7 +1540,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.5';
+  const APP_VERSION = '1.6';
 
   /* תאריך מקומי (לא UTC) — כדי שהיום יתחלף בחצות שעון ישראל ולא ב-02:00/03:00 */
   function toLocalDateStr(d) {
@@ -2254,12 +2254,30 @@
     }, 400);
   }
 
-  function changeSyncKey() {
-    if (askForSyncKey('🔑 מפתח סנכרון ענן (APP_SECRET):')) {
+  /* החלפת מפתח = החלפת משתמש: מנקה את נתוני המכשיר וטוען את הנתונים של המפתח החדש */
+  async function changeSyncKey() {
+    const oldKey = syncKey;
+    const val = prompt('🔑 מפתח סנכרון ענן:\n(כל מפתח פותח נתונים של משתמש אחר)', syncKey);
+    if (val === null) return;
+    const newKey = val.trim();
+    if (newKey === oldKey) return;
+    if (!oldKey) {
+      // עדיין לא היה מפתח במכשיר — שומרים ומסנכרנים כרגיל
+      syncKey = newKey;
+      localStorage.setItem('cal_syncKey', newKey);
       syncKeyPrompted = false;
       showToast('מפתח סנכרון נשמר');
       runCloudStartupSync();
+      return;
     }
+    if (!confirm('החלפת מפתח תציג את הנתונים של המפתח החדש.\nהנתונים הנוכחיים נשארים שמורים בענן תחת המפתח הקודם.\nלהמשיך?')) return;
+    // שולחים לענן שינויים שעוד לא סונכרנו (תחת המפתח הקודם) לפני ההחלפה
+    if (cloudSyncTimeout) { clearTimeout(cloudSyncTimeout); cloudSyncTimeout = null; await syncToCloud(); }
+    Object.keys(localStorage)
+      .filter(k => k.startsWith('cal_') && k !== 'cal_appVersion')
+      .forEach(k => localStorage.removeItem(k));
+    localStorage.setItem('cal_syncKey', newKey);
+    location.reload();
   }
 
   async function syncToCloud(keepalive = false) {
