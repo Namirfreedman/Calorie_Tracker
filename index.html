@@ -802,8 +802,11 @@
   .bank-pill-mini.active-pos { background: var(--tint-green-bg); color: var(--status-green); }
   .bank-pill-mini.active-neg { background: var(--danger-soft-bg); color: var(--danger-soft-text); }
   .stats-secondary-row.single { grid-template-columns: 1fr; }
+  /* כותרת "נשאר להיום" ממורכזת בדיוק: רווח שקוף בצד אחד באותו רוחב של כפתור ה-? */
+  .unified-headline { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .spare-help-spacer { width: 20px; height: 20px; flex: 0 0 20px; }
   .btn-spare-help {
-    width: 20px; height: 20px; border-radius: 50%; padding: 0; margin-inline-start: 4px; vertical-align: 2px;
+    width: 20px; height: 20px; flex: 0 0 20px; border-radius: 50%; padding: 0;
     border: 1.5px solid var(--tint-blue-border); background: #fff; color: var(--accent-primary);
     font-size: 0.75rem; font-weight: 900; line-height: 1; cursor: pointer; touch-action: manipulation;
   }
@@ -812,14 +815,14 @@
   .spare-total { text-align: center; font-size: 1.6rem; font-weight: 900; direction: ltr; }
   .spare-explain { font-size: 0.75rem; color: var(--text-muted); text-align: center; line-height: 1.5; }
   .today-menu-card { margin-top: 12px; border: 2px solid var(--tint-blue-border); border-radius: 18px; background: #fff; padding: 12px; }
-  .today-menu-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .today-menu-head { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 8px; text-align: center; }
   .today-menu-title { font-size: 0.95rem; font-weight: 900; color: var(--accent-primary); }
   .today-menu-sum { font-size: 0.8rem; font-weight: 800; color: var(--text-muted); }
   #todayMenuList { min-height: 42px; }
   .today-menu-empty { text-align: center; font-size: 0.82rem; color: var(--text-subtle); padding: 10px 0; }
   .day-spare-notes { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--card-border); display: flex; flex-direction: column; gap: 2px; }
-  .day-spare-note { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; text-align: right; }
-  .budget-breakdown { text-align:center; font-size:0.75rem; font-weight:700; color:var(--text-muted); margin:-2px 0 6px; min-height:1em; }
+  .day-spare-note { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; text-align: center; }
+  .budget-breakdown { text-align:center; font-size:0.75rem; font-weight:700; color:var(--text-muted); margin:-6px 0 8px; min-height:1em; }
   .bank-pill-mini.expired-gray { background: #f1f5f9; color: #94a3b8; }
 
   .day-items-container { min-height: 32px; display: flex; flex-direction: column; }
@@ -1433,7 +1436,7 @@
     <div class="card">
       <div class="stats-board">
         <div class="stat-card-target-unified">
-          <div class="unified-headline">נשאר להיום <button class="btn-spare-help" onclick="openSpareInfo()" title="היסטוריית ספייר">?</button></div>
+          <div class="unified-headline"><span class="spare-help-spacer"></span><span>נשאר להיום</span><button class="btn-spare-help" onclick="openSpareInfo()" title="היסטוריית ספייר">?</button></div>
           <div id="budgetBreakdown" class="budget-breakdown"></div>
           <div class="unified-columns">
             <div class="target-column" id="boxRemCal">
@@ -1605,7 +1608,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.9';
+  const APP_VERSION = '1.10';
   /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
   const DAY_START_HOUR = 2;
   function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
