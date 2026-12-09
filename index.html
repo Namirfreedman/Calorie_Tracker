@@ -801,6 +801,24 @@
   }
   .bank-pill-mini.active-pos { background: var(--tint-green-bg); color: var(--status-green); }
   .bank-pill-mini.active-neg { background: var(--danger-soft-bg); color: var(--danger-soft-text); }
+  .stats-secondary-row.single { grid-template-columns: 1fr; }
+  .btn-spare-help {
+    width: 20px; height: 20px; border-radius: 50%; padding: 0; margin-inline-start: 4px; vertical-align: 2px;
+    border: 1.5px solid var(--tint-blue-border); background: #fff; color: var(--accent-primary);
+    font-size: 0.75rem; font-weight: 900; line-height: 1; cursor: pointer; touch-action: manipulation;
+  }
+  .mini-modal { height: auto !important; max-height: 70vh; gap: 10px; }
+  .mini-modal #bankDetailsList { overflow-y: auto; }
+  .spare-total { text-align: center; font-size: 1.6rem; font-weight: 900; direction: ltr; }
+  .spare-explain { font-size: 0.75rem; color: var(--text-muted); text-align: center; line-height: 1.5; }
+  .today-menu-card { margin-top: 12px; border: 2px solid var(--tint-blue-border); border-radius: 18px; background: #fff; padding: 12px; }
+  .today-menu-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .today-menu-title { font-size: 0.95rem; font-weight: 900; color: var(--accent-primary); }
+  .today-menu-sum { font-size: 0.8rem; font-weight: 800; color: var(--text-muted); }
+  #todayMenuList { min-height: 42px; }
+  .today-menu-empty { text-align: center; font-size: 0.82rem; color: var(--text-subtle); padding: 10px 0; }
+  .day-spare-notes { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--card-border); display: flex; flex-direction: column; gap: 2px; }
+  .day-spare-note { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; text-align: right; }
   .budget-breakdown { text-align:center; font-size:0.75rem; font-weight:700; color:var(--text-muted); margin:-2px 0 6px; min-height:1em; }
   .bank-pill-mini.expired-gray { background: #f1f5f9; color: #94a3b8; }
 
@@ -1415,7 +1433,7 @@
     <div class="card">
       <div class="stats-board">
         <div class="stat-card-target-unified">
-          <div class="unified-headline">נשאר להיום</div>
+          <div class="unified-headline">נשאר להיום <button class="btn-spare-help" onclick="openSpareInfo()" title="היסטוריית ספייר">?</button></div>
           <div id="budgetBreakdown" class="budget-breakdown"></div>
           <div class="unified-columns">
             <div class="target-column" id="boxRemCal">
@@ -1436,7 +1454,7 @@
           </div>
         </div>
 
-        <div class="stats-secondary-row">
+        <div class="stats-secondary-row single">
           <div class="stat-chip-box">
             <div class="chip-title">🍽️ נאכל היום</div>
             <div style="display:flex; justify-content:space-around; align-items:baseline; margin-top:4px;">
@@ -1448,29 +1466,17 @@
               <div id="barEatenCal" class="bar-fill" style="background: var(--accent-secondary);"></div>
             </div>
           </div>
-
-          <div class="stat-chip-box">
-            <div class="chip-title" onclick="toggleBankDrawer()" title="לחץ לפירוט הספייר">
-              <span>🏦 ספייר</span>
-              <span id="bankChevron" style="font-size:0.7rem; transition:transform 0.2s;">▼</span>
-            </div>
-            <div style="display:flex; align-items:center; justify-content:center; gap:6px;" onclick="toggleBankDrawer()">
-              <span id="weeklyBank" class="chip-num">0</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="bank-details-drawer" id="bankDetailsDrawer">
-          <div style="font-size:0.9rem; font-weight:900; color:var(--accent-secondary); margin-bottom:8px; text-align:center;">
-            הספייר מ-3 הימים האחרונים
-          </div>
-          <div style="font-size:0.75rem; color:var(--text-muted); text-align:center; margin-bottom:8px; line-height:1.4;">
-            כל יום נשמר 3 ימים: אכלת פחות = עודף, אכלת יותר = חוב.<br>עודף וחוב מקזזים זה את זה. אחרי 3 ימים מה שנשאר נמחק.
-          </div>
-          <div id="bankDetailsList"></div>
         </div>
       </div>
 
+      <!-- התפריט של היום: תמיד פתוח -->
+      <div class="today-menu-card">
+        <div class="today-menu-head">
+          <span class="today-menu-title">🍽️ התפריט של היום</span>
+          <span class="today-menu-sum" id="todayMenuSum"></span>
+        </div>
+        <div class="day-items-container" id="todayMenuList"></div>
+      </div>
 
       <div class="collapsible-wrapper">
         <button class="btn-toggle-box-green" id="btnToggleLogs" onclick="toggleLogs()">
@@ -1485,6 +1491,19 @@
     </div>
   </div>
 
+</div>
+
+<!-- Popup: Spare history -->
+<div class="modal-overlay" id="spareInfoModal" onclick="closeSpareInfo(event)">
+  <div class="modal-box mini-modal" onclick="event.stopPropagation()">
+    <div class="modal-header-bar">
+      <h3>🏦 ספייר — 3 ימים אחרונים</h3>
+      <button class="modal-close-btn" onclick="closeSpareInfo()">✕</button>
+    </div>
+    <div class="spare-total" id="spareTotalLine"></div>
+    <div id="bankDetailsList"></div>
+    <div class="spare-explain">אכלת פחות מהיעד = עודף. אכלת יותר = חוב.<br>עודף וחוב מקזזים זה את זה. כל יום נשמר 3 ימים ואז נמחק.</div>
+  </div>
 </div>
 
 <!-- Modal: Settings -->
@@ -1586,7 +1605,10 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.8';
+  const APP_VERSION = '1.9';
+  /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
+  const DAY_START_HOUR = 2;
+  function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
 
   /* תאריך מקומי (לא UTC) — כדי שהיום יתחלף בחצות שעון ישראל ולא ב-02:00/03:00 */
   function toLocalDateStr(d) {
@@ -1596,7 +1618,7 @@
   let targetCal = parseInt(localStorage.getItem('cal_targetCal')) || 1800;
   let targetPro = parseInt(localStorage.getItem('cal_targetPro')) || 140;
   let userGoalType = localStorage.getItem('cal_userGoalType') || 'cut';
-  let programStartDate = localStorage.getItem('cal_programStartDate') || toLocalDateStr(new Date());
+  let programStartDate = localStorage.getItem('cal_programStartDate') || toLocalDateStr(appNow());
   let eatenCal = parseInt(localStorage.getItem('cal_eatenCal')) || 0;
   let eatenPro = parseFloat(localStorage.getItem('cal_eatenPro')) || 0;
   let weeklyBank = parseInt(localStorage.getItem('cal_weeklyBank')) || 0;
@@ -1605,7 +1627,7 @@
   let archiveLogs = JSON.parse(localStorage.getItem('cal_archiveLogs') || '[]');
   let presets = JSON.parse(localStorage.getItem('cal_presets') || '[]');
   let categoryOrder = JSON.parse(localStorage.getItem('cal_catOrder') || '["כללי"]');
-  let lastActiveDate = localStorage.getItem('cal_lastDate') || toLocalDateStr(new Date());
+  let lastActiveDate = localStorage.getItem('cal_lastDate') || toLocalDateStr(appNow());
   
   let currentPoolTab = localStorage.getItem('cal_poolTabState') || 'myfood';
   if (currentPoolTab !== 'myfood' && currentPoolTab !== 'base') currentPoolTab = 'myfood';
@@ -1750,12 +1772,15 @@
     card.classList.add('open');
   }
 
-  function toggleBankDrawer() {
-    const drawer = document.getElementById('bankDetailsDrawer');
-    const chevron = document.getElementById('bankChevron');
-    const isOpen = drawer.classList.contains('open');
-    drawer.classList.toggle('open');
-    chevron.textContent = isOpen ? '▼' : '▲';
+  function openSpareInfo() {
+    document.body.classList.add('modal-open');
+    document.getElementById('spareInfoModal').style.display = 'flex';
+  }
+  function closeSpareInfo(e) {
+    if (!e || e.target === document.getElementById('spareInfoModal')) {
+      document.body.classList.remove('modal-open');
+      document.getElementById('spareInfoModal').style.display = 'none';
+    }
   }
 
   function updateProgramDurationDisplay() {
@@ -2072,7 +2097,7 @@
   }
 
   function getTodayString() {
-    return toLocalDateStr(new Date());
+    return toLocalDateStr(appNow());
   }
 
   function getDaysDifference(dateStr) {
@@ -2111,7 +2136,7 @@
   function getSpareLedger() {
     const todayStr = getTodayString();
     const source = (archiveLogs && archiveLogs.length > 0) ? archiveLogs : logs;
-    const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 30);
+    const cutoff = appNow(); cutoff.setDate(cutoff.getDate() - 30);
     const cutoffStr = toLocalDateStr(cutoff);
 
     const dates = Array.from(new Set(source.map(l => l.date || todayStr)))
@@ -2122,6 +2147,7 @@
       const t = getDayTotals(date, source);
       if (!t.hasFood) return;
       const initial = targetCal - t.eaten + t.burned;
+      const entry = { date, initial, burned: t.burned, remaining: initial, offsets: [] };
       let bal = initial;
       for (const e of entries) {
         if (bal === 0) break;
@@ -2131,8 +2157,11 @@
         const x = Math.min(Math.abs(e.remaining), Math.abs(bal));
         e.remaining -= Math.sign(e.remaining) * x;
         bal -= Math.sign(bal) * x;
+        e.offsets.push({ with: date, amount: x });
+        entry.offsets.push({ with: e.date, amount: x });
       }
-      entries.push({ date, initial, remaining: bal });
+      entry.remaining = bal;
+      entries.push(entry);
     });
 
     entries.forEach(e => {
@@ -3145,7 +3174,7 @@
   }
 
   function calculateWeeklyStats() {
-    const today = new Date();
+    const today = appNow();
     const todayStr = toLocalDateStr(today);
 
     const yesterday = new Date(today);
@@ -3213,6 +3242,9 @@
   function renderBankDetailsDrawer(ledger) {
     const listEl = document.getElementById('bankDetailsList');
     listEl.innerHTML = '';
+    const totalEl = document.getElementById('spareTotalLine');
+    totalEl.textContent = `${ledger.spare > 0 ? '+' : ledger.spare < 0 ? '−' : ''}${Math.abs(ledger.spare).toLocaleString()}`;
+    totalEl.style.color = ledger.spare > 0 ? 'var(--status-green)' : ledger.spare < 0 ? 'var(--status-red)' : 'var(--text-muted)';
     const items = ledger.active.slice().reverse();
 
     if (items.length === 0) {
@@ -3231,7 +3263,7 @@
         txt = `חוב ${item.remaining.toLocaleString()} · ${getSpareExpiryLabel(item.date)}`;
         color = 'var(--status-red)';
       } else {
-        txt = `${item.initial >= 0 ? '+' : ''}${item.initial.toLocaleString()} · קוזז במלואו`;
+        txt = item.initial === 0 ? 'בדיוק ביעד' : 'קוזז במלואו';
         color = 'var(--text-muted)';
       }
       row.innerHTML = `
@@ -3270,21 +3302,14 @@
       remProEl.style.color = '';
     }
 
-    // פירוט התקציב (מוצג רק כשיש ספייר או אימון)
-    const parts = [`יעד <bdi dir="ltr">${targetCal.toLocaleString()}</bdi>`];
+    // "(כולל ספייר / אימון)" — מוצג רק כשיש
+    const parts = [];
     if (ledger.spare !== 0) parts.push(`ספייר <bdi dir="ltr">${ledger.spare > 0 ? '+' : '−'}${Math.abs(ledger.spare).toLocaleString()}</bdi>`);
     if (workoutToday > 0) parts.push(`אימון <bdi dir="ltr">+${workoutToday.toLocaleString()}</bdi>`);
-    document.getElementById('budgetBreakdown').innerHTML = parts.length > 1 ? parts.join(' · ') : '';
+    document.getElementById('budgetBreakdown').innerHTML = parts.length ? `(כולל ${parts.join(' · ')})` : '';
 
     document.getElementById('eatenCal').textContent = eatenCal.toLocaleString();
     document.getElementById('eatenPro').textContent = eatenPro;
-
-    const bankEl = document.getElementById('weeklyBank');
-    const spare = ledger.spare;
-    bankEl.textContent = `${spare > 0 ? '+' : spare < 0 ? '−' : ''}${Math.abs(spare).toLocaleString()}`;
-    if (spare >= 0) bankEl.style.color = "var(--status-green)";
-    else if (spare >= -200) bankEl.style.color = "var(--status-orange)";
-    else bankEl.style.color = "var(--status-red)";
 
     const calRemPercent = budget > 0 ? Math.min(100, Math.max(0, (remCal / budget) * 100)) : 0;
     const proRemPercent = Math.min(100, Math.max(0, (remPro / targetPro) * 100));
@@ -3318,7 +3343,66 @@
     return logs.filter(l => (l.date || today) === today).length;
   }
 
+  /* שורת מנה (משמשת גם את "התפריט של היום" וגם את ההיסטוריה השבועית) */
+  function buildLogRow(item) {
+    const row = document.createElement('div');
+    row.className = 'log-item-row';
+    row.setAttribute('data-id', item.id);
+    const isWorkout = isWorkoutEntry(item);
+    const macroInfo = isWorkout
+      ? `<span style="color:var(--status-green); font-weight:800;">(+${Math.abs(item.cal)} קל' לתקציב)</span>`
+      : `<span style="color:var(--text-muted);">(+${item.cal} קל' | +${item.pro})</span>`;
+    row.innerHTML = `
+      <div style="flex:1; pointer-events:none; font-size:0.88rem; text-align:right;">
+        <strong>${item.name || ''}</strong> ${macroInfo}
+      </div>
+      <div style="display:flex; gap:3px;">
+        <button class="btn-log-action" onclick="confirmStartEditLogItem('${item.id}')">✎</button>
+        ${!isWorkout ? `<button class="btn-log-action" onclick="saveLogItemToPoolById('${item.id}')">📥</button>` : ''}
+        <button class="btn-log-action btn-log-del" onclick="deleteLogItemById('${item.id}')">✕</button>
+      </div>
+    `;
+    setupFluidDragAndDrop(row, item.id);
+    return row;
+  }
+
+  /* תיעוד ספייר ליום שהסתיים: כמה נוסף, מה קוזז, מה נשאר / נמחק */
+  function buildDaySpareNotes(e) {
+    if (!e) return '';
+    const sign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString();
+    const dayName = d => new Date(d + 'T00:00:00').toLocaleDateString('he-IL', { weekday: 'long' });
+    const notes = [];
+    let first = e.initial > 0 ? `➕ סיום יום: <bdi dir="ltr">${sign(e.initial)}</bdi> לספייר`
+      : e.initial < 0 ? `➖ סיום יום: חוב <bdi dir="ltr">${sign(e.initial)}</bdi>` : '⚖️ סיום יום: בדיוק ביעד';
+    if (e.burned > 0) first += ` (כולל אימון <bdi dir="ltr">+${e.burned.toLocaleString()}</bdi>)`;
+    notes.push(first);
+    e.offsets.forEach(o => notes.push(`🔄 קוזז <bdi dir="ltr">${o.amount.toLocaleString()}</bdi> מול ${dayName(o.with)}`));
+    if (e.remaining !== 0) {
+      notes.push(e.isActive
+        ? `⏳ נשאר <bdi dir="ltr">${sign(e.remaining)}</bdi> · ${getSpareExpiryLabel(e.date)}`
+        : `🗑 נמחק <bdi dir="ltr">${sign(e.remaining)}</bdi> (עברו 3 ימים)`);
+    }
+    return `<div class="day-spare-notes">${notes.map(n => `<div class="day-spare-note">${n}</div>`).join('')}</div>`;
+  }
+
+  /* התפריט של היום — חלון קבוע, תמיד פתוח */
+  function renderTodayMenu() {
+    const todayStr = getTodayString();
+    const list = document.getElementById('todayMenuList');
+    list.innerHTML = '';
+    list.setAttribute('data-day', todayStr);
+    const items = logs.filter(l => (l.date || todayStr) === todayStr);
+    const t = getDayTotals(todayStr);
+    document.getElementById('todayMenuSum').textContent = items.length ? `${t.eaten.toLocaleString()} קל' · ${t.pro} ג' חלבון` : '';
+    if (items.length === 0) {
+      list.innerHTML = '<div class="today-menu-empty">עוד לא נוסף אוכל היום</div>';
+      return;
+    }
+    items.forEach(item => list.appendChild(buildLogRow(item)));
+  }
+
   function renderLogs() {
+    renderTodayMenu();
     const logList = document.getElementById('logs');
     logList.innerHTML = '';
     document.getElementById('btnToggleLogsTitle').textContent = `📜 היסטוריה שבועית (${getTodayLogsCount()})`;
@@ -3342,7 +3426,7 @@
     Object.keys(groups).sort().reverse().forEach(dStr => {
       const entries = groups[dStr];
       const isCurrentDay = (dStr === todayStr);
-      
+
       const dayCal = entries.reduce((acc, c) => isWorkoutEntry(c) ? acc : acc + (c.cal || 0), 0);
       const dayPro = Math.round(entries.reduce((acc, c) => isWorkoutEntry(c) ? acc : acc + (c.pro || 0), 0) * 10) / 10;
 
@@ -3376,36 +3460,11 @@
           </div>
         </div>
         <div class="day-items-container" data-day="${dStr}"></div>
+        ${isCurrentDay ? '' : buildDaySpareNotes(ledgerMap[dStr])}
       `;
 
       const container = card.querySelector('.day-items-container');
-      entries.forEach(item => {
-        const row = document.createElement('div');
-        row.className = 'log-item-row';
-        row.setAttribute('data-id', item.id);
-
-        const isWorkout = isWorkoutEntry(item);
-        let macroInfo = '';
-        if (isWorkout) {
-          macroInfo = `<span style="color:var(--status-green); font-weight:800;">(+${Math.abs(item.cal)} קל' לתקציב)</span>`;
-        } else {
-          macroInfo = `<span style="color:var(--text-muted);">(+${item.cal} קל' | +${item.pro})</span>`;
-        }
-
-        row.innerHTML = `
-          <div style="flex:1; pointer-events:none; font-size:0.88rem; text-align:right;">
-            <strong>${item.name || ''}</strong> ${macroInfo}
-          </div>
-          <div style="display:flex; gap:3px;">
-            <button class="btn-log-action" onclick="confirmStartEditLogItem('${item.id}')">✎</button>
-            ${!isWorkout ? `<button class="btn-log-action" onclick="saveLogItemToPoolById('${item.id}')">📥</button>` : ''}
-            <button class="btn-log-action btn-log-del" onclick="deleteLogItemById('${item.id}')">✕</button>
-          </div>
-        `;
-        setupFluidDragAndDrop(row, item.id);
-        container.appendChild(row);
-      });
-
+      entries.forEach(item => container.appendChild(buildLogRow(item)));
       logList.appendChild(card);
     });
   }
@@ -3489,7 +3548,7 @@
           placeholder.parentNode.insertBefore(rowEl, placeholder);
           placeholder.remove();
           rowEl.style.display = 'flex';
-          finalizeDomReorder();
+          finalizeDomReorder(rowEl);
         } else {
           rowEl.style.display = 'flex';
         }
@@ -3502,7 +3561,7 @@
     window.addEventListener('touchcancel', onEnd);
   }
 
-  function finalizeDomReorder() {
+  function finalizeDomReorder(draggedRow) {
     const todayStr = getTodayString();
     const newLogs = [];
 
@@ -3514,12 +3573,22 @@
       }
     });
 
+    // היום מופיע בשני חלונות (התפריט של היום + ההיסטוריה). לוקחים את הסדר מהחלון שבו גררו,
+    // ואת המנה שנגררה — מהמקום שבו שוחררה.
+    const draggedId = draggedRow ? draggedRow.getAttribute('data-id') : null;
+    const droppedInToday = !!(draggedRow && draggedRow.closest('#todayMenuList'));
+    const seen = new Set();
     document.querySelectorAll('.day-items-container').forEach(c => {
+      const inTodayWindow = !!c.closest('#todayMenuList') || c.id === 'todayMenuList';
       const day = c.getAttribute('data-day');
+      if (droppedInToday ? (!inTodayWindow && day === todayStr) : inTodayWindow) return;
       c.querySelectorAll('.log-item-row').forEach(row => {
         const id = row.getAttribute('data-id');
+        if (seen.has(id)) return;
+        if (id === draggedId && row !== draggedRow) return;
         const item = logs.find(l => l.id === id);
         if (item) {
+          seen.add(id);
           item.date = day;
           newLogs.push(item);
           const arch = archiveLogs.find(a => a.id === id);
@@ -3527,6 +3596,8 @@
         }
       });
     });
+    // רשת ביטחון: מנה שלא נמצאה בשום חלון לא נמחקת
+    logs.forEach(l => { if (!seen.has(l.id)) newLogs.push(l); });
 
     if (JSON.stringify(newLogs) === JSON.stringify(logs)) return;
 
@@ -4113,7 +4184,7 @@
   }
 
   function applySevenDayRollingWindow() {
-    const cutoff = new Date();
+    const cutoff = appNow();
     cutoff.setDate(cutoff.getDate() - 7);
     const cutoffIso = toLocalDateStr(cutoff);
     const len = logs.length;
