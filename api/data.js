@@ -10,7 +10,7 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: "Missing KV credentials" });
   }
 
-  const user = resolveUser(req);
+  const user = await resolveUser(req);
   if (!user) {
     return res.status(401).json({ error: "Unauthorized" });
   }

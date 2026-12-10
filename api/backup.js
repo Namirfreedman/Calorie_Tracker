@@ -1,4 +1,4 @@
-import { resolveUser, allUsers } from "./_users.js";
+import { resolveUser, allUsers, redis } from "./_users.js";
 
 // גיבוי שבועי: שומר עותק של הנתונים בכל יום ראשון (שעון ישראל), שומר 8 גיבויים אחרונים — לכל משתמש בנפרד.
 // Vercel Cron (ימי ראשון) מגבה את כל המשתמשים. האפליקציה בפתיחה מוודאת גיבוי רק למשתמש שלה.
@@ -25,17 +25,9 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (!url || !token) return res.status(500).json({ error: "Missing KV credentials" });
   const cron = isCron(req);
-  const user = cron ? null : resolveUser(req);
+  const user = cron ? null : await resolveUser(req);
   if (!cron && !user) return res.status(401).json({ error: "Unauthorized" });
 
-  const redis = async (cmd) => {
-    const r = await fetch(url, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify(cmd),
-    });
-    return (await r.json()).result;
-  };
 
   // יוצר גיבוי למשתמש אם עוד אין גיבוי מיום ראשון האחרון
   const backupUser = async (u) => {
@@ -55,7 +47,7 @@ export default async function handler(req, res) {
   try {
     if (cron) {
       const results = [];
-      for (const u of allUsers()) results.push(await backupUser(u));
+      for (const u of await allUsers()) results.push(await backupUser(u));
       return res.status(200).json({ results });
     }
     // רשימת גיבויים
