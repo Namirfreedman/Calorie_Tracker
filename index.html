@@ -826,23 +826,26 @@
   .onb-btn { width: 100%; padding: 13px; border-radius: 14px; border: none; background: var(--accent-primary); color: #fff; font-size: 1rem; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 var(--accent-primary-shadow); }
   .onb-btn:active { transform: translateY(2px); box-shadow: none; }
   .onb-btn-ghost { background: transparent; color: var(--text-muted); box-shadow: none; font-weight: 700; font-size: 0.9rem; padding: 8px; }
-  .goals-mini { width: 100%; box-sizing: border-box; background: #fff; border: 1.5px solid var(--card-border); border-radius: 16px; overflow: hidden; flex-shrink: 0; }
-  .goals-mini-head { width: 100%; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: none; border: none; cursor: pointer; font-size: 0.85rem; color: var(--text-main); text-align: right; }
-  .goals-mini-plan { font-weight: 900; color: var(--accent-primary); }
-  .goals-mini-day { font-weight: 800; color: var(--text-muted); }
-  .goals-mini-target { flex: 1; text-align: left; font-weight: 700; color: var(--text-muted); font-size: 0.8rem; }
-  .goals-mini-chev { font-size: 0.7rem; color: var(--text-subtle); transition: transform 0.2s; }
-  .goals-mini.open .goals-mini-chev { transform: rotate(180deg); }
-  .goals-mini-body { display: none; padding: 0 14px 12px; flex-direction: column; gap: 8px; }
-  .goals-mini.open .goals-mini-body { display: flex; }
-  .goals-mini-row { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); border-top: 1px solid var(--card-border); padding-top: 10px; }
-  .goals-mini-row b { color: var(--text-main); }
-  .goals-mini-label { font-size: 0.78rem; font-weight: 800; color: var(--text-muted); text-align: center; }
-  .goals-mini-empty { font-size: 0.8rem; color: var(--text-subtle); text-align: center; }
-  .goals-mini-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .goals-mini-tiles > div { background: #f8fafc; border-radius: 12px; padding: 8px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
-  .goals-mini-tiles small { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
-  .goals-mini-tiles b { font-size: 1.15rem; font-weight: 900; }
+  .goals-mini { width: 100%; box-sizing: border-box; flex-shrink: 0; background: #fff; border: 1px solid var(--card-border); border-radius: 18px; padding: 12px 8px 6px; cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,0.03); }
+  .gm-row { display: flex; }
+  .gm-cell { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .gm-cell + .gm-cell { border-inline-start: 1px solid var(--card-border); }
+  .gm-lbl { font-size: 0.68rem; font-weight: 700; color: var(--text-subtle); letter-spacing: 0.2px; }
+  .gm-val { font-size: 1.05rem; font-weight: 900; color: var(--text-main); line-height: 1.2; }
+  .gm-sub { font-size: 0.68rem; font-weight: 600; color: var(--text-muted); }
+  .gm-more { display: none; margin: 10px 6px 4px; padding-top: 10px; border-top: 1px solid var(--card-border); flex-direction: column; gap: 8px; }
+  .goals-mini.open .gm-more { display: flex; }
+  .gm-title { font-size: 0.72rem; font-weight: 800; color: var(--text-subtle); text-align: center; }
+  .gm-empty { font-size: 0.8rem; color: var(--text-subtle); text-align: center; }
+  .gm-avgs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .gm-avg { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .gm-avg-lbl { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); }
+  .gm-avg b { font-size: 1.1rem; font-weight: 900; }
+  .gm-bar { width: 100%; height: 4px; border-radius: 4px; background: #eef2f7; overflow: hidden; }
+  .gm-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--accent-primary); transition: width 0.3s; }
+  .gm-foot { font-size: 0.7rem; color: var(--text-subtle); text-align: center; }
+  .gm-handle { width: 28px; height: 3px; border-radius: 3px; background: var(--card-border); margin: 8px auto 2px; transition: background 0.2s; }
+  .goals-mini.open .gm-handle { background: var(--tint-blue-border); }
   .stats-secondary-row.single { grid-template-columns: 1fr; }
   /* כותרת "נשאר להיום" ממורכזת בדיוק: רווח שקוף בצד אחד באותו רוחב של כפתור ה-? */
   .unified-headline { display: flex; align-items: center; justify-content: center; gap: 6px; }
@@ -1469,22 +1472,22 @@
 
   <!-- עמוד 2 (שמאל): HOME -->
   <div class="screen-tab" id="screenHome">
-    <div class="goals-mini" id="goalsMini">
-      <button type="button" class="goals-mini-head" onclick="document.getElementById('goalsMini').classList.toggle('open')">
-        <span class="goals-mini-plan" id="programDurationLabel">🔥 חיטוב</span>
-        <span class="goals-mini-day" id="programDurationValue">יום 1</span>
-        <span class="goals-mini-target" id="goalsTargetSummary">יעד 1,800 קל' · 140 ג'</span>
-        <span class="goals-mini-chev">▼</span>
-      </button>
-      <div class="goals-mini-body">
-        <div class="goals-mini-row"><span>זמן בתוכנית</span><b id="programDurationLong">1 ימים</b></div>
-        <div class="goals-mini-label">ממוצע 7 הימים האחרונים</div>
-        <div id="weeklyAvgEmpty" class="goals-mini-empty">עוד אין נתונים — יופיע אחרי היום הראשון</div>
-        <div id="weeklyAvgFull" class="goals-mini-tiles">
-          <div><small>קלוריות</small><b id="weeklyAvgCal">0</b></div>
-          <div><small>חלבון (ג')</small><b id="weeklyAvgPro">0</b></div>
-        </div>
+    <div class="goals-mini" id="goalsMini" onclick="this.classList.toggle('open')">
+      <div class="gm-row">
+        <div class="gm-cell"><span class="gm-lbl">תוכנית</span><span class="gm-val" id="programDurationLabel">🔥 חיטוב</span></div>
+        <div class="gm-cell"><span class="gm-lbl">יום</span><span class="gm-val" id="programDurationValue">1</span></div>
+        <div class="gm-cell"><span class="gm-lbl">יעד יומי</span><span class="gm-val" id="goalsTargetSummary">1,800</span><span class="gm-sub" id="goalsTargetPro">140 ג' חלבון</span></div>
       </div>
+      <div class="gm-more">
+        <div class="gm-title">ממוצע 7 ימים</div>
+        <div id="weeklyAvgEmpty" class="gm-empty">יופיע אחרי היום הראשון</div>
+        <div id="weeklyAvgFull" class="gm-avgs">
+          <div class="gm-avg"><span class="gm-avg-lbl">קלוריות</span><b id="weeklyAvgCal">0</b><span class="gm-bar"><i id="weeklyAvgCalBar"></i></span></div>
+          <div class="gm-avg"><span class="gm-avg-lbl">חלבון</span><b id="weeklyAvgPro">0</b><span class="gm-bar"><i id="weeklyAvgProBar"></i></span></div>
+        </div>
+        <div class="gm-foot" id="programDurationLong"></div>
+      </div>
+      <div class="gm-handle"></div>
     </div>
 
     <div class="card">
@@ -1698,7 +1701,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.16';
+  const APP_VERSION = '1.17';
   /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
   const DAY_START_HOUR = 2;
   function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
@@ -1883,22 +1886,23 @@
 
   function updateProgramDurationDisplay() {
     const start = new Date(programStartDate + 'T00:00:00');
-    const now = new Date();
+    const now = appNow(); // שעון הטלפון המקומי, עם החלפת יום ב-02:00 כמו בשאר האפליקציה
     now.setHours(0, 0, 0, 0);
 
     const diffDays = Math.max(1, Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1);
     const labelEl = document.getElementById('programDurationLabel');
     labelEl.textContent = userGoalType === 'cut' ? '🔥 חיטוב' : userGoalType === 'bulk' ? '💪 מסה' : '⚖️ שמירה';
-    document.getElementById('programDurationValue').textContent = `יום ${diffDays}`;
+    document.getElementById('programDurationValue').textContent = diffDays.toLocaleString();
 
     const weeks = Math.floor(diffDays / 7), remDays = diffDays % 7;
-    let long = `${diffDays} ימים`;
-    if (weeks >= 1) long = `${weeks} שבועות` + (remDays ? ` ו-${remDays} ימים` : '') + ` (${diffDays} ימים)`;
+    let long = `${diffDays} ימים בתוכנית`;
+    if (weeks >= 1) long = `${weeks} שבועות` + (remDays ? ` ו-${remDays} ימים` : '') + ' בתוכנית';
     document.getElementById('programDurationLong').textContent = long;
   }
 
   function applyUserGoalBadge() {
-    document.getElementById('goalsTargetSummary').textContent = `יעד ${targetCal.toLocaleString()} קל' · ${targetPro} ג'`;
+    document.getElementById('goalsTargetSummary').textContent = targetCal.toLocaleString();
+    document.getElementById('goalsTargetPro').textContent = `${targetPro} ג' חלבון`;
     updateProgramDurationDisplay();
   }
 
@@ -3364,6 +3368,8 @@
 
     document.getElementById('weeklyAvgFull').style.display = recordedDays === 0 ? 'none' : '';
     document.getElementById('weeklyAvgEmpty').style.display = recordedDays === 0 ? '' : 'none';
+    document.getElementById('weeklyAvgCalBar').style.width = Math.min(100, (avgCal / targetCal) * 100) + '%';
+    document.getElementById('weeklyAvgProBar').style.width = Math.min(100, (avgPro / Math.max(1, targetPro)) * 100) + '%';
     if (recordedDays === 0) {
       avgCalEl.style.color = "var(--text-main)";
       avgProEl.style.color = "var(--text-main)";
@@ -3474,6 +3480,8 @@
     
     renderBankDetailsDrawer(ledger);
     calculateWeeklyStats();
+    document.getElementById('weeklyAvgCalBar').style.background = document.getElementById('weeklyAvgCal').style.color || '';
+    document.getElementById('weeklyAvgProBar').style.background = document.getElementById('weeklyAvgPro').style.color || '';
     updateProgramDurationDisplay();
     saveData();
   }
