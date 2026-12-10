@@ -1168,7 +1168,7 @@
   .set-chev { font-size: 0.75rem; color: var(--text-subtle); transition: transform 0.2s; }
   .set-section.open { border-color: var(--tint-blue-border); }
   .set-section.open .set-head { background: var(--primary-surface); color: var(--accent-primary); }
-  .set-section.open .set-chev { transform: rotate(180deg); }
+  .set-section.open > .set-head .set-chev { transform: rotate(180deg); }
   .set-body { display: none; padding: 12px 14px 14px; flex-direction: column; gap: 10px; text-align: right; }
   .set-section.open .set-body { display: flex; }
   .set-hint { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; line-height: 1.45; }
@@ -1185,7 +1185,8 @@
   }
   .set-btn:active { transform: translateY(2px); box-shadow: none; }
   .set-btn-cancel { background: #fff; color: var(--text-muted); border-color: var(--card-border); box-shadow: 0 2px 0 var(--card-border); }
-  #settingsModal .modal-box { height: auto; max-height: 85vh; }
+  /* גודל קבוע לחלון ההגדרות — פתיחת סעיף לא מזיזה את החלון, רק התוכן גולל בפנים */
+  #settingsModal .modal-box { height: min(600px, 82vh); max-height: none; }
   .set-footer { margin-top: 4px; padding-top: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.75rem; color: var(--text-subtle); }
   .set-link { background: none; border: none; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 4px; }
   .set-btn-save { background: var(--tint-green-bg); color: var(--tint-green-text); border-color: var(--tint-green-border); box-shadow: 0 2px 0 var(--tint-green-shadow); }
@@ -1697,7 +1698,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.15';
+  const APP_VERSION = '1.16';
   /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
   const DAY_START_HOUR = 2;
   function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
@@ -1851,7 +1852,12 @@
     const sec = document.getElementById('setSec_' + key);
     const willOpen = !sec.classList.contains('open');
     document.querySelectorAll('.set-section.open').forEach(el => el.classList.remove('open'));
-    if (willOpen) sec.classList.add('open');
+    if (willOpen) {
+      sec.classList.add('open');
+      // מגלגל בעדינות כך שהסעיף שנפתח יופיע בראש החלון
+      const body = document.getElementById('settingsScrollBody');
+      body.scrollTo({ top: sec.offsetTop - body.offsetTop - 4, behavior: 'smooth' });
+    }
   }
 
   function togglePoolOptionsDrawer() {
