@@ -233,7 +233,7 @@
   }
   .fb-nav-item, .btn-icon-top, .btn-nav-circle { touch-action: manipulation; }
   .fb-nav-item .fb-icon { font-size: 1.3rem; line-height: 1; }
-  .fb-nav-item .fb-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.4px; }
+  .fb-nav-item .fb-label { font-size: 0.78rem; font-weight: 800; }
   .fb-nav-item.active { color: var(--accent-primary); }
   
   .fb-nav-indicator {
@@ -804,6 +804,35 @@
   }
   .bank-pill-mini.active-pos { background: var(--tint-green-bg); color: var(--status-green); }
   .bank-pill-mini.active-neg { background: var(--danger-soft-bg); color: var(--danger-soft-text); }
+  .onb-overlay { position: fixed; inset: 0; z-index: 3000; background: var(--bg-page); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+  .onb-demo-badge { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: #fff7ed; color: var(--status-orange); border: 1.5px solid #fed7aa; border-radius: 999px; padding: 4px 12px; font-size: 0.75rem; font-weight: 800; white-space: nowrap; }
+  .onb-card { width: 100%; max-width: 400px; background: #fff; border: 2px solid var(--card-border); border-radius: 24px; padding: 22px 20px; box-shadow: var(--card-shadow); text-align: center; }
+  .onb-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+  .onb-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--card-border); transition: all 0.2s; }
+  .onb-dots span.on { width: 22px; border-radius: 4px; background: var(--accent-primary); }
+  .onb-step { display: none; flex-direction: column; gap: 12px; }
+  .onb-step.active { display: flex; }
+  .onb-emoji { font-size: 2.6rem; line-height: 1; }
+  .onb-card h2 { margin: 0; font-size: 1.4rem; font-weight: 900; color: var(--text-main); }
+  .onb-sub { margin: 0; font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; }
+  .onb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; text-align: right; }
+  .onb-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9rem; line-height: 1.45; color: var(--text-main); background: #f8fafc; border-radius: 12px; padding: 10px 12px; }
+  .onb-list li > span { font-size: 1.2rem; line-height: 1.2; }
+  .onb-goal-pills { display: flex; gap: 6px; }
+  .onb-goal-pills button { flex: 1; padding: 10px 4px; border-radius: 12px; border: 1.5px solid var(--card-border); background: #fff; font-size: 0.9rem; font-weight: 800; color: var(--text-muted); cursor: pointer; }
+  .onb-goal-pills button.on { background: var(--primary-surface); border-color: var(--tint-blue-border); color: var(--accent-primary); }
+  .onb-step .set-row { text-align: right; }
+  .onb-nav { display: flex; flex-direction: column; gap: 6px; }
+  .onb-btn { width: 100%; padding: 13px; border-radius: 14px; border: none; background: var(--accent-primary); color: #fff; font-size: 1rem; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 var(--accent-primary-shadow); }
+  .onb-btn:active { transform: translateY(2px); box-shadow: none; }
+  .onb-btn-ghost { background: transparent; color: var(--text-muted); box-shadow: none; font-weight: 700; font-size: 0.9rem; padding: 8px; }
+  .home-status-strip {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px;
+    font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-align: center;
+    padding: 2px 8px 10px;
+  }
+  .home-status-strip b { font-weight: 900; color: var(--text-main); }
+  .strip-sep { color: var(--card-border); }
   .stats-secondary-row.single { grid-template-columns: 1fr; }
   /* כותרת "נשאר להיום" ממורכזת בדיוק: רווח שקוף בצד אחד באותו רוחב של כפתור ה-? */
   .unified-headline { display: flex; align-items: center; justify-content: center; gap: 6px; }
@@ -1308,15 +1337,15 @@
 <div class="fb-nav-bar">
   <button class="fb-nav-item" id="fbNavDb" onclick="goToPageIndex(0)">
     <span class="fb-icon">📚</span>
-    <span class="fb-label">DATABASE</span>
+    <span class="fb-label">מאגר</span>
   </button>
   <button class="fb-nav-item" id="fbNavAdd" onclick="goToPageIndex(1)">
     <span class="fb-icon">🍽️</span>
-    <span class="fb-label">ADD FOOD</span>
+    <span class="fb-label">הוספה</span>
   </button>
   <button class="fb-nav-item active" id="fbNavHome" onclick="goToPageIndex(2)">
     <span class="fb-icon">🏠</span>
-    <span class="fb-label">HOME</span>
+    <span class="fb-label">בית</span>
   </button>
   <div class="fb-nav-indicator" id="fbNavIndicator"></div>
 </div>
@@ -1429,36 +1458,11 @@
 
   <!-- עמוד 2 (שמאל): HOME -->
   <div class="screen-tab" id="screenHome">
-    <div class="goals-card-wrapper" id="goalsCard">
-      <div class="goals-card-header" onclick="toggleGoalsCard(event)">
-        <div class="goals-title">
-          <span>🎯 מטרות אישיות</span>
-        </div>
-        <span class="goals-chevron" id="goalsChevron">▼</span>
-      </div>
-
-      <div class="goals-body" id="goalsBody" onclick="event.stopPropagation()">
-        <div class="program-duration-box">
-          <span class="label" id="programDurationLabel">זמן בתוכנית:</span>
-          <span class="val" id="programDurationValue">יום 1</span>
-        </div>
-
-        <div class="goals-target-row">
-          <span>יעד יומי שהוגדר:</span>
-          <span class="target-val" id="goalsTargetSummary">1,800 קל' | 140 חלבון</span>
-        </div>
-
-        <div class="weekly-avg-grid">
-          <div class="weekly-avg-item">
-            <div class="lbl">ממוצע שבועי קלוריות</div>
-            <div class="val" id="weeklyAvgCal">0</div>
-          </div>
-          <div class="weekly-avg-item">
-            <div class="lbl">ממוצע שבועי חלבון</div>
-            <div class="val" id="weeklyAvgPro">0</div>
-          </div>
-        </div>
-      </div>
+    <div class="home-status-strip">
+      <span><span id="programDurationLabel">בתוכנית</span> · <b id="programDurationValue">יום 1</b></span>
+      <span class="strip-sep">|</span>
+      <span>ממוצע שבועי: <span id="weeklyAvgFull"><b id="weeklyAvgCal">—</b> קל' · <b id="weeklyAvgPro">—</b> ג' חלבון</span><span id="weeklyAvgEmpty">עוד אין נתונים</span></span>
+      <span id="goalsTargetSummary" hidden></span>
     </div>
 
     <div class="card">
@@ -1522,6 +1526,54 @@
     </div>
   </div>
 
+</div>
+
+<!-- Onboarding: מסך פתיחה למשתמש חדש -->
+<div id="onboarding" class="onb-overlay" style="display:none;">
+  <div class="onb-demo-badge" id="onbDemoBadge">מצב דמו — שום דבר לא נשמר</div>
+  <div class="onb-card">
+    <div class="onb-dots"><span></span><span></span><span></span></div>
+
+    <div class="onb-step" data-step="0">
+      <div class="onb-emoji">👋</div>
+      <h2>ברוכים הבאים</h2>
+      <p class="onb-sub">אפליקציה פשוטה לעקוב כמה אוכלים ביום.</p>
+      <ul class="onb-list">
+        <li><span>🍽️</span><div>מוסיפים כל מה שאוכלים במסך <b>הוספה</b>.</div></li>
+        <li><span>🏠</span><div>במסך <b>בית</b> רואים כמה נשאר לאכול היום.</div></li>
+        <li><span>🏦</span><div>אכלת פחות? היתרה עוברת למחר. אכלת יותר? זה יורד מהימים הבאים. כל יתרה נשמרת 3 ימים.</div></li>
+        <li><span>🏃</span><div>עשית אימון נוסף? מוסיפים אותו במסך <b>מאגר</b>, והוא מגדיל את מה שמותר לאכול היום.</div></li>
+      </ul>
+      <button class="onb-btn" onclick="onbGo(1)">הבא</button>
+    </div>
+
+    <div class="onb-step" data-step="1">
+      <div class="onb-emoji">🎯</div>
+      <h2>היעדים שלך</h2>
+      <p class="onb-sub">אפשר לשנות בכל רגע בהגדרות ⚙</p>
+      <div class="onb-goal-pills">
+        <button type="button" data-goal="cut" onclick="onbPickGoal('cut')">🔥 חיטוב</button>
+        <button type="button" data-goal="maintain" onclick="onbPickGoal('maintain')">⚖️ שמירה</button>
+        <button type="button" data-goal="bulk" onclick="onbPickGoal('bulk')">💪 מסה</button>
+      </div>
+      <div class="set-row">
+        <div><label class="set-label">קלוריות ביום</label><input type="number" id="onbCal" class="set-input" inputmode="numeric" placeholder="1800"></div>
+        <div><label class="set-label">חלבון ביום (ג')</label><input type="number" id="onbPro" class="set-input" inputmode="numeric" placeholder="120"></div>
+      </div>
+      <div class="onb-nav">
+        <button class="onb-btn" onclick="onbSubmitGoals()">הבא</button>
+        <button class="onb-btn onb-btn-ghost" onclick="onbGo(0)">חזרה</button>
+      </div>
+    </div>
+
+    <div class="onb-step" data-step="2">
+      <div class="onb-emoji">✅</div>
+      <h2>הכול מוכן!</h2>
+      <p class="onb-sub" id="onbSummary"></p>
+      <p class="onb-sub">טיפ: במסך <b>מאגר</b> יש רשימה של מאכלים נפוצים עם ערכים מוכנים.</p>
+      <button class="onb-btn" id="onbFinishBtn" onclick="finishOnboarding()">בוא נתחיל</button>
+    </div>
+  </div>
 </div>
 
 <!-- Popup: Spare history -->
@@ -1599,11 +1651,13 @@
       <div class="set-section" id="setSec_users" style="display:none;">
         <button type="button" class="set-head" onclick="toggleSettingAccordion('users')">
           <span class="set-num">3</span>
-          <span class="set-title">👥 משתמשים</span>
+          <span class="set-title">🛠 ניהול</span>
           <span class="set-chev">▼</span>
         </button>
         <div class="set-body">
-          <div class="set-hint">רק אתה רואה את הסעיף הזה. לחץ על שם כדי לראות את הקוד שלו ולשלוח לו.</div>
+          <div class="set-hint">רק אתה רואה את הסעיף הזה.</div>
+          <button class="set-btn" onclick="startOnboarding(true)">▶️ הצגת מסך הפתיחה (דמו)</button>
+          <div class="set-label" style="margin-top:6px;">👥 משתמשים — לחץ על שם כדי לראות את הקוד שלו</div>
           <div class="set-row">
             <input type="text" id="newUserName" class="set-input" placeholder="שם">
             <button class="set-btn" style="flex:0 0 auto; width:auto;" onclick="adminCreateUser()">➕ משתמש חדש</button>
@@ -1622,7 +1676,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.13';
+  const APP_VERSION = '1.14';
   /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
   const DAY_START_HOUR = 2;
   function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
@@ -1806,26 +1860,9 @@
     now.setHours(0, 0, 0, 0);
 
     const diffDays = Math.max(1, Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1);
-    const weeks = Math.floor(diffDays / 7);
-    const remDays = diffDays % 7;
-    const months = Math.floor(diffDays / 30.4);
-
-    let text = '';
-    if (months >= 1) {
-      const remainingWeeks = Math.floor((diffDays - (months * 30.4)) / 7);
-      text = `${months} חודש` + (remainingWeeks > 0 ? ` ו-${remainingWeeks} שבועות` : '') + ` (${diffDays} ימים)`;
-    } else if (weeks >= 1) {
-      text = `${weeks} שבועות` + (remDays > 0 ? ` ו-${remDays} ימים` : '') + ` (${diffDays} ימים)`;
-    } else {
-      text = `${diffDays} ימים`;
-    }
-
     const labelEl = document.getElementById('programDurationLabel');
-    if (userGoalType === 'cut') labelEl.textContent = 'זמן בחיטוב:';
-    else if (userGoalType === 'bulk') labelEl.textContent = 'זמן במסה:';
-    else labelEl.textContent = 'זמן בתוכנית:';
-
-    document.getElementById('programDurationValue').textContent = text;
+    labelEl.textContent = userGoalType === 'cut' ? '🔥 חיטוב' : userGoalType === 'bulk' ? '💪 מסה' : '⚖️ שמירה';
+    document.getElementById('programDurationValue').textContent = `יום ${diffDays}`;
   }
 
   function applyUserGoalBadge() {
@@ -2504,6 +2541,63 @@
     showToast('הגיבוי שוחזר');
   }
 
+  /* === מסך פתיחה למשתמש חדש (ובדמו למנהל — בלי לשמור כלום) === */
+  let onbDemo = false, onbGoal = 'cut', onbStep = 0;
+  function onbGo(step) {
+    onbStep = step;
+    document.querySelectorAll('.onb-step').forEach(el => el.classList.toggle('active', +el.dataset.step === step));
+    document.querySelectorAll('.onb-dots span').forEach((el, i) => el.classList.toggle('on', i === step));
+  }
+  function onbPickGoal(goal) {
+    onbGoal = goal;
+    document.querySelectorAll('.onb-goal-pills button').forEach(b => b.classList.toggle('on', b.dataset.goal === goal));
+  }
+  function startOnboarding(demo = false) {
+    onbDemo = demo;
+    if (demo) closeSettingsModal();
+    document.getElementById('onbDemoBadge').style.display = demo ? '' : 'none';
+    document.getElementById('onbFinishBtn').textContent = demo ? 'סיום הדמו' : 'בוא נתחיל';
+    document.getElementById('onbCal').value = '';
+    document.getElementById('onbPro').value = '';
+    onbPickGoal('cut');
+    onbGo(0);
+    document.getElementById('onboarding').style.display = 'flex';
+    document.body.classList.add('modal-open');
+  }
+  function onbSubmitGoals() {
+    const cal = parseInt(document.getElementById('onbCal').value, 10);
+    const pro = parseInt(document.getElementById('onbPro').value, 10);
+    if (!(cal >= 800 && cal <= 6000)) { alert('נא להזין יעד קלוריות בין 800 ל-6000'); return; }
+    if (!(pro >= 0 && pro <= 400)) { alert('נא להזין יעד חלבון (0–400 גרם)'); return; }
+    const names = { cut: 'חיטוב', bulk: 'מסה', maintain: 'שמירה' };
+    document.getElementById('onbSummary').textContent = `${names[onbGoal]} · ${cal.toLocaleString()} קלוריות · ${pro} ג' חלבון ביום`;
+    onbGo(2);
+  }
+  function finishOnboarding() {
+    if (!onbDemo) {
+      targetCal = parseInt(document.getElementById('onbCal').value, 10);
+      targetPro = parseInt(document.getElementById('onbPro').value, 10);
+      userGoalType = onbGoal;
+      programStartDate = getTodayString();
+      localStorage.setItem('cal_onboarded', '1');
+      resetGoalInputs();
+      syncDateInputsFromStorage();
+      applyUserGoalBadge();
+      updateDisplay(); // שומר ומסנכרן
+    }
+    document.getElementById('onboarding').style.display = 'none';
+    document.body.classList.remove('modal-open');
+    goToPageIndex(2);
+    if (onbDemo) showToast('הדמו הסתיים — שום דבר לא השתנה');
+  }
+  // משתמש חדש באמת: הענן ענה, ואין לו שום נתונים
+  let cloudReachedOk = false;
+  function maybeShowOnboarding() {
+    if (!cloudReachedOk || localStorage.getItem('cal_onboarded')) return;
+    if (lastModified > 0 || logs.length || presets.length || archiveLogs.length) return;
+    startOnboarding(false);
+  }
+
   /* מחזיר true רק אם נתוני הענן חדשים יותר והוחלו על המכשיר */
   async function loadFromCloud() {
     try {
@@ -2512,6 +2606,7 @@
       const res = await fetch('/api/data', { cache: 'no-store', signal: ctrl.signal, headers: apiHeaders() });
       clearTimeout(abortTimer);
       if (res.status === 401) { handleUnauthorized(); return false; }
+      if (res.ok) cloudReachedOk = true;
       if (!res.ok) throw new Error(`Cloud load failed: ${res.status}`);
       const data = await res.json();
       if (!data || !data.result) return false;
@@ -2571,7 +2666,7 @@
     }
 
     if (presets.length === 0) {
-      container.innerHTML = `<div style="text-align:right; font-size:0.88rem; color:var(--text-muted); padding:16px;">אין מנות שמורות ב"האוכל שלי"</div>`;
+      container.innerHTML = `<div style="text-align:center; font-size:0.85rem; color:var(--text-muted); padding:16px; line-height:1.5;">עוד אין מנות שמורות.<br>במסך <b>🍽️ הוספה</b> אפשר לשמור מנה קבועה למאגר,<br>או לבחור מנה מוכנה ב<b>⚖️ מאגר בסיס</b>.</div>`;
       return;
     }
 
@@ -3235,6 +3330,8 @@
     avgCalEl.textContent = avgCal.toLocaleString();
     avgProEl.textContent = avgPro;
 
+    document.getElementById('weeklyAvgFull').style.display = recordedDays === 0 ? 'none' : '';
+    document.getElementById('weeklyAvgEmpty').style.display = recordedDays === 0 ? '' : 'none';
     if (recordedDays === 0) {
       avgCalEl.style.color = "var(--text-main)";
       avgProEl.style.color = "var(--text-main)";
@@ -3412,7 +3509,7 @@
     const t = getDayTotals(todayStr);
     document.getElementById('todayMenuSum').textContent = items.length ? `${t.eaten.toLocaleString()} קל' · ${t.pro} ג' חלבון` : '';
     if (items.length === 0) {
-      list.innerHTML = '<div class="today-menu-empty">עוד לא נוסף אוכל היום</div>';
+      list.innerHTML = '<div class="today-menu-empty">עוד לא נוסף אוכל היום.<br>מוסיפים במסך <b>🍽️ הוספה</b> למעלה.</div>';
       return;
     }
     items.forEach(item => list.appendChild(buildLogRow(item)));
@@ -4369,6 +4466,7 @@ ${code}
   // ניקוי שבועי + בדיקת יום חדש רצים אחריו בכל מקרה, גם בלי אינטרנט.
   function runCloudStartupSync() {
     return loadFromCloud().then(() => {
+      setTimeout(maybeShowOnboarding, 0);
       ensureLogsInArchive();
       applySevenDayRollingWindow();
       checkMidnightRollover();
