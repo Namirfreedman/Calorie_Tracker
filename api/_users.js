@@ -47,27 +47,47 @@ export async function dbUsers() {
   return out;
 }
 
+export const REMOVED_KEY = "app_users_removed"; // set: ids of Vercel users that the admin deleted
+
 export async function allUsers() {
-  const users = [userFor(null), ...envUsers().map((u) => u.user)];
-  for (const u of await dbUsers()) if (!u.blocked) users.push(userFor(u.id));
+  const users = [userFor(null)];
+  const db = await dbUsers();
+  const removed = (await redis(["SMEMBERS", REMOVED_KEY])) || [];
+  const seen = new Set();
+  for (const u of db) { seen.add(u.id); if (!u.blocked) users.push(userFor(u.id)); }
+  for (const { user } of envUsers()) if (!seen.has(user.name) && !removed.includes(user.name)) users.push(user);
   return users;
 }
 
-// מחזיר את המשתמש לפי הקוד שנשלח, או null אם הקוד לא מוכר / חסום
+// מחזיר את המשתמש לפי הקוד שנשלח, או null אם הקוד לא מוכר / חסום / נמחק
 export async function resolveUser(req) {
   if (!process.env.APP_SECRET) return userFor(null);
   const provided = req.headers["x-app-key"];
   if (typeof provided !== "string" || !provided) return null;
   if (same(provided, process.env.APP_SECRET)) return userFor(null);
-  for (const { env, user } of envUsers()) {
-    if (same(provided, process.env[env])) return user;
-  }
   const raw = await redis(["HGET", USERS_KEY, hashCode(provided)]);
-  if (!raw) return null;
-  const u = JSON.parse(raw);
-  return u.blocked ? null : userFor(u.id);
+  if (raw) {
+    const u = JSON.parse(raw);
+    return u.blocked ? null : userFor(u.id);
+  }
+  for (const { env, user } of envUsers()) {
+    if (same(provided, process.env[env])) {
+      const removed = await redis(["SISMEMBER", REMOVED_KEY, user.name]);
+      return removed ? null : user;
+    }
+  }
+  return null;
 }
 
-export function listEnvUsers() {
-  return envUsers().map(({ env, user }) => ({ id: user.name, name: env.slice(11).toLowerCase(), source: "vercel" }));
+// מעביר משתמשים שהוגדרו ב-Vercel לרשימה במסד הנתונים, כדי שאפשר יהיה לנהל אותם מהאפליקציה
+const DEFAULT_NAMES = { wife: "אשתי ❤️" };
+export async function migrateEnvUsers() {
+  const db = await dbUsers();
+  const removed = (await redis(["SMEMBERS", REMOVED_KEY])) || [];
+  for (const { env, user } of envUsers()) {
+    if (db.some((u) => u.id === user.name) || removed.includes(user.name)) continue;
+    const code = process.env[env];
+    const rec = { id: user.name, name: DEFAULT_NAMES[user.name] || user.name, code, created: Date.now(), blocked: false };
+    await redis(["HSET", USERS_KEY, hashCode(code), JSON.stringify(rec)]);
+  }
 }

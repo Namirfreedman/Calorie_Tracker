@@ -1144,13 +1144,20 @@
   .set-btn:active { transform: translateY(2px); box-shadow: none; }
   .set-btn-save { background: var(--tint-green-bg); color: var(--tint-green-text); border-color: var(--tint-green-border); box-shadow: 0 2px 0 var(--tint-green-shadow); }
   .set-body .archive-viewer-box { margin-top: 0; }
-  .invite-box { background: var(--tint-green-bg); border: 1.5px solid var(--tint-green-border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-  .invite-msg { white-space: pre-wrap; font-size: 0.8rem; line-height: 1.5; color: var(--text-main); user-select: text; -webkit-user-select: text; }
-  .admin-user-row { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--card-border); font-size: 0.88rem; }
-  .admin-user-row:last-child { border-bottom: none; }
-  .admin-user-name { flex: 1; font-weight: 800; }
-  .admin-user-name small { font-weight: 600; color: var(--text-subtle); }
-  .admin-mini-btn { border: 1.5px solid var(--card-border); background: #fff; border-radius: 10px; padding: 5px 8px; font-size: 0.75rem; font-weight: 800; color: var(--text-muted); cursor: pointer; }
+  .admin-user { border: 1.5px solid var(--card-border); border-radius: 12px; overflow: hidden; }
+  .admin-user + .admin-user { margin-top: 8px; }
+  .admin-user-head { width: 100%; display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #fff; border: none; cursor: pointer; font-size: 0.92rem; font-weight: 800; color: var(--text-main); text-align: right; }
+  .admin-user-head .admin-user-name { flex: 1; }
+  .admin-user-head small { font-weight: 700; color: var(--status-red); font-size: 0.75rem; }
+  .admin-user-head .set-chev { font-size: 0.7rem; color: var(--text-subtle); transition: transform 0.2s; }
+  .admin-user.open { border-color: var(--tint-blue-border); }
+  .admin-user.open .admin-user-head { background: var(--primary-surface); color: var(--accent-primary); }
+  .admin-user.open .set-chev { transform: rotate(180deg); }
+  .admin-user-body { display: none; padding: 10px 12px 12px; flex-direction: column; gap: 8px; }
+  .admin-user.open .admin-user-body { display: flex; }
+  .invite-msg { white-space: pre-wrap; font-size: 0.8rem; line-height: 1.5; color: var(--text-main); background: #f8fafc; border: 1px solid var(--card-border); border-radius: 10px; padding: 8px 10px; user-select: text; -webkit-user-select: text; }
+  .admin-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .admin-mini-btn { border: 1.5px solid var(--card-border); background: #fff; border-radius: 10px; padding: 6px 9px; font-size: 0.78rem; font-weight: 800; color: var(--text-muted); cursor: pointer; }
   .admin-mini-btn.danger { color: var(--status-red); }
 
   .btn-setting-accordion {
@@ -1615,12 +1622,11 @@
           <span class="set-chev">▼</span>
         </button>
         <div class="set-body">
-          <div class="set-hint">רק אתה רואה את הסעיף הזה. כל משתמש מקבל קוד משלו ונתונים נפרדים.</div>
+          <div class="set-hint">רק אתה רואה את הסעיף הזה. לחץ על שם כדי לראות את הקוד שלו ולשלוח לו.</div>
           <div class="set-row">
             <input type="text" id="newUserName" class="set-input" placeholder="שם">
             <button class="set-btn" style="flex:0 0 auto; width:auto;" onclick="adminCreateUser()">➕ משתמש חדש</button>
           </div>
-          <div id="newUserResult" class="invite-box" style="display:none;"></div>
           <div id="adminUsersList"></div>
         </div>
       </div>
@@ -1632,7 +1638,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.11';
+  const APP_VERSION = '1.12';
   /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
   const DAY_START_HOUR = 2;
   function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
@@ -4059,33 +4065,8 @@
     return res.json();
   }
 
-  function renderAdminUsers(users) {
-    const el = document.getElementById('adminUsersList');
-    el.innerHTML = '';
-    if (!users.length) { el.innerHTML = '<div class="set-hint">עדיין אין משתמשים נוספים.</div>'; return; }
-    users.forEach(u => {
-      const row = document.createElement('div');
-      row.className = 'admin-user-row';
-      const name = document.createElement('span');
-      name.className = 'admin-user-name';
-      name.textContent = u.name + ' ';
-      const tag = document.createElement('small');
-      tag.textContent = u.source === 'vercel' ? '(מוגדר ב-Vercel)' : u.blocked ? '(חסום)' : '';
-      name.appendChild(tag);
-      row.appendChild(name);
-      if (u.source === 'app') {
-        const reset = document.createElement('button');
-        reset.className = 'admin-mini-btn'; reset.textContent = '🔄 קוד חדש';
-        reset.onclick = () => adminResetUser(u);
-        const block = document.createElement('button');
-        block.className = 'admin-mini-btn' + (u.blocked ? '' : ' danger');
-        block.textContent = u.blocked ? 'בטל חסימה' : '⛔ חסום';
-        block.onclick = () => adminToggleBlock(u);
-        row.appendChild(reset); row.appendChild(block);
-      }
-      el.appendChild(row);
-    });
-  }
+  let adminUsers = [];
+  let adminOpenId = null;
 
   function buildInviteMessage(code) {
     return `Macro Tracker 🍽️
@@ -4101,26 +4082,63 @@ ${code}
 3. הגדר יעדים ב-⚙ ← 1. מטרות ותוכנית`;
   }
 
-  function showInvite(name, code) {
-    const box = document.getElementById('newUserResult');
-    const msg = buildInviteMessage(code);
-    box.innerHTML = '';
-    const title = document.createElement('div');
-    title.className = 'set-label'; title.style.color = 'var(--tint-green-text)';
-    title.textContent = `✅ הקוד של ${name} מוכן — שלח לו את ההודעה:`;
-    const text = document.createElement('div');
-    text.className = 'invite-msg'; text.textContent = msg;
-    const share = document.createElement('button');
-    share.className = 'set-btn set-btn-save';
-    share.textContent = navigator.share ? '📤 שתף (וואטסאפ וכו׳)' : '📋 העתק הודעה';
-    share.onclick = async () => {
-      try {
-        if (navigator.share) await navigator.share({ text: msg });
-        else { await navigator.clipboard.writeText(msg); showToast('ההודעה הועתקה'); }
-      } catch (e) {}
-    };
-    box.appendChild(title); box.appendChild(text); box.appendChild(share);
-    box.style.display = 'flex';
+  function adminBtn(label, onClick, danger) {
+    const b = document.createElement('button');
+    b.className = 'admin-mini-btn' + (danger ? ' danger' : '');
+    b.textContent = label;
+    b.onclick = onClick;
+    return b;
+  }
+
+  function renderAdminUsers(users) {
+    if (users) adminUsers = users;
+    const el = document.getElementById('adminUsersList');
+    el.innerHTML = '';
+    if (!adminUsers.length) { el.innerHTML = '<div class="set-hint">עדיין אין משתמשים נוספים.</div>'; return; }
+    adminUsers.forEach(u => {
+      const wrap = document.createElement('div');
+      wrap.className = 'admin-user' + (adminOpenId === u.id ? ' open' : '');
+
+      const head = document.createElement('button');
+      head.type = 'button';
+      head.className = 'admin-user-head';
+      const nm = document.createElement('span'); nm.className = 'admin-user-name'; nm.textContent = u.name;
+      head.appendChild(nm);
+      if (u.blocked) { const t = document.createElement('small'); t.textContent = 'חסום'; head.appendChild(t); }
+      const ch = document.createElement('span'); ch.className = 'set-chev'; ch.textContent = '▼'; head.appendChild(ch);
+      head.onclick = () => { adminOpenId = adminOpenId === u.id ? null : u.id; renderAdminUsers(); };
+      wrap.appendChild(head);
+
+      const body = document.createElement('div');
+      body.className = 'admin-user-body';
+      if (u.code) {
+        const msg = buildInviteMessage(u.code);
+        const box = document.createElement('div'); box.className = 'invite-msg'; box.textContent = msg;
+        body.appendChild(box);
+        const share = document.createElement('button');
+        share.className = 'set-btn set-btn-save';
+        share.textContent = navigator.share ? '📤 שלח לו (וואטסאפ וכו׳)' : '📋 העתק הודעה';
+        share.onclick = async () => {
+          try {
+            if (navigator.share) await navigator.share({ text: msg });
+            else { await navigator.clipboard.writeText(msg); showToast('ההודעה הועתקה'); }
+          } catch (e) {}
+        };
+        body.appendChild(share);
+      } else {
+        const h = document.createElement('div'); h.className = 'set-hint';
+        h.textContent = 'הקוד של המשתמש הזה לא נשמר. לחץ "קוד חדש" כדי ליצור קוד שיישמר כאן.';
+        body.appendChild(h);
+      }
+      const actions = document.createElement('div'); actions.className = 'admin-actions';
+      actions.appendChild(adminBtn('✎ שינוי שם', () => adminRenameUser(u)));
+      actions.appendChild(adminBtn('🔄 קוד חדש', () => adminResetUser(u)));
+      actions.appendChild(adminBtn(u.blocked ? '✅ בטל חסימה' : '⛔ חסום', () => adminToggleBlock(u), !u.blocked));
+      actions.appendChild(adminBtn('🗑 מחק', () => adminDeleteUser(u), true));
+      body.appendChild(actions);
+      wrap.appendChild(body);
+      el.appendChild(wrap);
+    });
   }
 
   async function adminCreateUser() {
@@ -4130,21 +4148,39 @@ ${code}
     try {
       const r = await adminCall({ action: 'create', name });
       input.value = '';
-      showInvite(r.user.name, r.code);
-      renderAdminUsers((await (await fetch('/api/users', { cache: 'no-store', headers: apiHeaders() })).json()).users || []);
+      adminOpenId = r.createdId;
+      renderAdminUsers(r.users || []);
     } catch (e) { alert('לא הצלחתי ליצור משתמש. בדוק חיבור לאינטרנט.'); }
+  }
+
+  async function adminRenameUser(u) {
+    const name = prompt('שם חדש:', u.name);
+    if (name === null || !name.trim()) return;
+    try { renderAdminUsers((await adminCall({ action: 'rename', id: u.id, name })).users || []); }
+    catch (e) { alert('הפעולה נכשלה'); }
   }
 
   async function adminResetUser(u) {
     if (!confirm(`ליצור קוד חדש ל${u.name}?\nהקוד הישן יפסיק לעבוד. הנתונים שלו נשמרים.`)) return;
-    try { const r = await adminCall({ action: 'reset', id: u.id }); showInvite(u.name, r.code); }
+    try { renderAdminUsers((await adminCall({ action: 'reset', id: u.id })).users || []); }
     catch (e) { alert('הפעולה נכשלה'); }
   }
 
   async function adminToggleBlock(u) {
     if (!u.blocked && !confirm(`לחסום את ${u.name}?\nהוא לא יוכל להשתמש באפליקציה. הנתונים שלו נשמרים.`)) return;
-    try { const r = await adminCall({ action: u.blocked ? 'unblock' : 'block', id: u.id }); renderAdminUsers(r.users || []); }
+    try { renderAdminUsers((await adminCall({ action: u.blocked ? 'unblock' : 'block', id: u.id })).users || []); }
     catch (e) { alert('הפעולה נכשלה'); }
+  }
+
+  async function adminDeleteUser(u) {
+    const typed = prompt(`🗑 מחיקת ${u.name}\n\nזה ימחק לצמיתות את המשתמש, כל הנתונים שלו והגיבויים שלו. אי אפשר לבטל.\n\nכדי לאשר, כתוב: מחק`);
+    if (typed === null) return;
+    if (typed.trim() !== 'מחק') { alert('לא נמחק (לא נכתב "מחק").'); return; }
+    try {
+      adminOpenId = null;
+      renderAdminUsers((await adminCall({ action: 'delete', id: u.id })).users || []);
+      showToast(`${u.name} נמחק`);
+    } catch (e) { alert('המחיקה נכשלה'); }
   }
 
   function openSettingsModal() { 
