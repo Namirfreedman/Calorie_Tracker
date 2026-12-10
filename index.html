@@ -170,13 +170,16 @@
     align-items: center; 
     flex-shrink: 0;
   }
+  .nav-hist-btn { background: none; border: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; touch-action: manipulation; color: var(--text-main); min-width: 40px; }
+  .nav-hist-btn:active .btn-nav-circle { transform: translateY(2px); box-shadow: none; color: var(--accent-primary); border-color: var(--accent-primary); }
+  .nav-hist-label { font-size: 0.6rem; font-weight: 800; color: var(--text-muted); line-height: 1; white-space: nowrap; }
   .btn-nav-circle {
     background: var(--neutral-btn-bg);
     color: var(--text-main);
     border: 2px solid var(--neutral-btn-border);
     border-radius: 50%;
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1142,6 +1145,10 @@
     border: 1.5px solid var(--tint-blue-border); box-shadow: 0 2px 0 var(--tint-blue-shadow);
   }
   .set-btn:active { transform: translateY(2px); box-shadow: none; }
+  .set-btn-cancel { background: #fff; color: var(--text-muted); border-color: var(--card-border); box-shadow: 0 2px 0 var(--card-border); }
+  #settingsModal .modal-box { height: auto; max-height: 85vh; }
+  .set-footer { margin-top: 4px; padding-top: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.75rem; color: var(--text-subtle); }
+  .set-link { background: none; border: none; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 4px; }
   .set-btn-save { background: var(--tint-green-bg); color: var(--tint-green-text); border-color: var(--tint-green-border); box-shadow: 0 2px 0 var(--tint-green-shadow); }
   .set-body .archive-viewer-box { margin-top: 0; }
   .admin-user { border: 1.5px solid var(--card-border); border-radius: 12px; overflow: hidden; }
@@ -1278,15 +1285,21 @@
   </div>
 
   <div class="nav-history-group">
-    <button class="btn-nav-circle" onclick="undoLastAction()" title="חזור">
-      <svg viewBox="0 0 24 24">
-        <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
-      </svg>
+    <button class="nav-hist-btn" onclick="undoLastAction()" title="ביטול הפעולה האחרונה">
+      <span class="btn-nav-circle">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+        </svg>
+      </span>
+      <span class="nav-hist-label">בטל</span>
     </button>
-    <button class="btn-nav-circle" onclick="redoLastAction()" title="הלוך">
-      <svg viewBox="0 0 24 24">
-        <path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/>
-      </svg>
+    <button class="nav-hist-btn" onclick="redoLastAction()" title="ביצוע מחדש">
+      <span class="btn-nav-circle">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/>
+        </svg>
+      </span>
+      <span class="nav-hist-label">בצע שוב</span>
     </button>
   </div>
 </div>
@@ -1540,7 +1553,7 @@
           <span class="set-chev">▼</span>
         </button>
         <div class="set-body">
-          <div class="set-hint">סוג התוכנית, יעדים יומיים ותאריך התחלה.</div>
+          <div class="set-hint">כמה לאכול ביום, ומאיזה תאריך התחלת.</div>
           <label class="set-label">סוג תוכנית</label>
           <select id="userGoalTypeSelect" class="set-input">
             <option value="cut">חיטוב (גירעון קלורי)</option>
@@ -1557,44 +1570,24 @@
             <input type="number" id="startMonthInput" class="set-input" placeholder="חודש" style="width:64px;" min="1" max="12">
             <input type="number" id="startYearInput" class="set-input" placeholder="שנה" style="width:84px;" min="2020" max="2035">
           </div>
-          <button class="set-btn set-btn-save" onclick="updateTargets()">💾 שמור</button>
-        </div>
-      </div>
-      <div class="set-section" id="setSec_archive">
-        <button type="button" class="set-head" onclick="toggleSettingAccordion('archive')">
-          <span class="set-num">2</span>
-          <span class="set-title">🗄 היסטוריית אוכל (ארכיון)</span>
-          <span class="set-chev">▼</span>
-        </button>
-        <div class="set-body">
-          <div class="set-hint" id="archiveCountText">שמירה מלאה של כל ההזנות.</div>
           <div class="set-row">
-            <button class="set-btn" onclick="toggleArchiveViewer()">👁️ צפייה</button>
-            <button class="set-btn" onclick="exportArchiveOnly()">📥 הורדה לקובץ</button>
+            <button class="set-btn set-btn-save" onclick="updateTargets()">💾 שמור</button>
+            <button class="set-btn set-btn-cancel" onclick="cancelGoalsEdit()">ביטול</button>
           </div>
+        </div>
+      </div>
+      <div class="set-section" id="setSec_data">
+        <button type="button" class="set-head" onclick="toggleSettingAccordion('data')">
+          <span class="set-num">2</span>
+          <span class="set-title">💾 היסטוריה וגיבוי</span>
+          <span class="set-chev">▼</span>
+        </button>
+        <div class="set-body">
+          <div class="set-hint" id="archiveCountText">כל מה שאכלת נשמר כאן.</div>
+          <button class="set-btn" onclick="toggleArchiveViewer()">👁️ צפייה בכל ההיסטוריה</button>
           <div class="archive-viewer-box" id="archiveViewerBox"></div>
-        </div>
-      </div>
-      <div class="set-section" id="setSec_bulk">
-        <button type="button" class="set-head" onclick="toggleSettingAccordion('bulk')">
-          <span class="set-num">3</span>
-          <span class="set-title">📋 ייבוא מנות מטקסט</span>
-          <span class="set-chev">▼</span>
-        </button>
-        <div class="set-body">
-          <div class="set-hint">הדבק שורה לכל מנה (מופרד בפסיק):<br><code>שם, קלוריות, חלבון, קטגוריה</code></div>
-          <textarea id="bulkMenuInput" class="set-input" rows="4" placeholder="טופו צרוב, 350, 27, ארוחת ערב"></textarea>
-          <button class="set-btn" onclick="processBulkMenu()">➕ הוסף למאגר</button>
-        </div>
-      </div>
-      <div class="set-section" id="setSec_files">
-        <button type="button" class="set-head" onclick="toggleSettingAccordion('files')">
-          <span class="set-num">4</span>
-          <span class="set-title">💾 גיבוי לקובץ</span>
-          <span class="set-chev">▼</span>
-        </button>
-        <div class="set-body">
-          <div class="set-hint">שמירת כל הנתונים לקובץ בטלפון, או טעינה מקובץ כזה.</div>
+          <div class="set-hint">הנתונים נשמרים בענן אוטומטית, ויש גיבוי בכל יום ראשון.</div>
+          <button class="set-btn" onclick="restoreWeeklyBackup()">🗓 שחזור מגיבוי שבועי</button>
           <div class="set-row">
             <button class="set-btn" onclick="exportBackupTxt()">📤 שמור לקובץ</button>
             <button class="set-btn" onclick="document.getElementById('importFile').click()">📥 טען מקובץ</button>
@@ -1602,22 +1595,10 @@
           <input type="file" id="importFile" style="display: none;" onchange="importBackupTxt(event)" accept=".txt">
         </div>
       </div>
-      <div class="set-section" id="setSec_cloud">
-        <button type="button" class="set-head" onclick="toggleSettingAccordion('cloud')">
-          <span class="set-num">5</span>
-          <span class="set-title">☁️ ענן ושחזור</span>
-          <span class="set-chev">▼</span>
-        </button>
-        <div class="set-body">
-          <div class="set-hint">הנתונים נשמרים בענן אוטומטית. גיבוי שבועי נוצר בכל יום ראשון.</div>
-          <button class="set-btn" onclick="inspectCloudData()">🩺 בדיקה ושחזור מהענן</button>
-          <button class="set-btn" onclick="restoreWeeklyBackup()">🗓 שחזור מגיבוי שבועי</button>
-          <button class="set-btn" onclick="changeSyncKey()">🔑 מפתח סנכרון</button>
-        </div>
-      </div>
+
       <div class="set-section" id="setSec_users" style="display:none;">
         <button type="button" class="set-head" onclick="toggleSettingAccordion('users')">
-          <span class="set-num">6</span>
+          <span class="set-num">3</span>
           <span class="set-title">👥 משתמשים</span>
           <span class="set-chev">▼</span>
         </button>
@@ -1631,14 +1612,17 @@
         </div>
       </div>
 
-      <div id="appVersionText" style="text-align:center; font-size:0.75rem; color:var(--text-subtle); padding:4px 0 2px;"></div>
+      <div class="set-footer">
+        <button class="set-link" onclick="changeSyncKey()">🔑 החלפת קוד משתמש</button>
+        <div id="appVersionText"></div>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.12';
+  const APP_VERSION = '1.13';
   /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
   const DAY_START_HOUR = 2;
   function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
@@ -3357,7 +3341,7 @@
     const barEatCal = document.getElementById('barEatenCal');
     barEatCal.style.width = calEatenPercent + '%';
 
-    document.getElementById('archiveCountText').textContent = `בארכיון שמורות ${archiveLogs.length} הזנות תמידיות.`;
+    document.getElementById('archiveCountText').textContent = `כל מה שאכלת נשמר כאן (${archiveLogs.length} רשומות).`;
     
     renderBankDetailsDrawer(ledger);
     calculateWeeklyStats();
@@ -4024,21 +4008,42 @@
     const y = parseInt(document.getElementById('startYearInput').value, 10);
     const m = String(document.getElementById('startMonthInput').value).padStart(2, '0');
     const d = String(document.getElementById('startDayInput').value).padStart(2, '0');
+    const newStart = (y && m && d) ? `${y}-${m}-${d}` : programStartDate;
 
-    if (newCal > 0 || newPro > 0) {
-      pushState('עדכון יעדים ומטרות');
-      if (newCal > 0) targetCal = newCal;
-      if (newPro > 0) targetPro = newPro;
-      userGoalType = newGoal;
-      if (y && m && d) {
-        programStartDate = `${y}-${m}-${d}`;
-      }
+    if (!(newCal > 0) || !(newPro > 0)) { alert('נא למלא יעד קלוריות ויעד חלבון'); return; }
 
-      applyUserGoalBadge();
-      closeSettingsModal();
-      updateDisplay();
-      alert('יעדים ומטרות עודכנו בהצלחה!');
-    }
+    const goalNames = { cut: 'חיטוב', bulk: 'מסה', maintain: 'שמירה' };
+    const fmtDate = s => s.split('-').reverse().join('.');
+    const lines = [];
+    if (newGoal !== userGoalType) lines.push(`תוכנית: ${goalNames[userGoalType] || userGoalType} ← ${goalNames[newGoal] || newGoal}`);
+    if (newCal !== targetCal) lines.push(`קלוריות: ${targetCal} ← ${newCal}`);
+    if (newPro !== targetPro) lines.push(`חלבון: ${targetPro} ← ${newPro}`);
+    if (newStart !== programStartDate) lines.push(`תאריך התחלה: ${fmtDate(programStartDate)} ← ${fmtDate(newStart)}`);
+    if (lines.length === 0) { showToast('לא שונה כלום'); return; }
+    if (!confirm(`לשמור את השינויים?\n\n${lines.join('\n')}`)) return;
+
+    pushState('עדכון יעדים ומטרות');
+    targetCal = newCal;
+    targetPro = newPro;
+    userGoalType = newGoal;
+    programStartDate = newStart;
+
+    applyUserGoalBadge();
+    document.getElementById('setSec_goals').classList.remove('open');
+    updateDisplay();
+    showToast('היעדים נשמרו');
+  }
+
+  /* ביטול: מחזיר את השדות לערכים השמורים וסוגר את הסעיף */
+  function resetGoalInputs() {
+    document.getElementById('targetCalInput').value = targetCal;
+    document.getElementById('targetProInput').value = targetPro;
+    document.getElementById('userGoalTypeSelect').value = userGoalType;
+    syncDateInputsFromStorage();
+  }
+  function cancelGoalsEdit() {
+    resetGoalInputs();
+    document.getElementById('setSec_goals').classList.remove('open');
   }
 
   function toggleLogs() {
@@ -4185,6 +4190,7 @@ ${code}
 
   function openSettingsModal() { 
     checkAdminAccess();
+    resetGoalInputs();
     document.body.classList.add('modal-open');
     document.getElementById('settingsModal').style.display = 'flex'; 
     updateDisplay();
@@ -4194,35 +4200,6 @@ ${code}
       document.body.classList.remove('modal-open');
       document.getElementById('settingsModal').style.display = 'none'; 
       document.getElementById('archiveViewerBox').style.display = 'none';
-    }
-  }
-
-  function processBulkMenu() {
-    const rawText = document.getElementById('bulkMenuInput').value.trim();
-    if (!rawText) return;
-    pushState('ייבוא תפריט מטקסט');
-    let count = 0;
-    rawText.split('\n').forEach(line => {
-      line = line.trim();
-      if (!line) return;
-      const parts = line.includes('\t') ? line.split('\t') : line.split(',');
-      if (parts.length >= 3) {
-        const name = parts[0].trim();
-        const cal = parseInt(parts[1].trim()) || 0;
-        const pro = parseFloat(parts[2].trim()) || 0;
-        const cat = (parts[3] ? parts[3].trim() : 'כללי') || 'כללי';
-        if (name && (cal > 0 || pro > 0)) {
-          presets.push({ name, cat, cal, pro: Math.round(pro * 10) / 10, portionMode: 'fixed' });
-          if (!categoryOrder.includes(cat)) categoryOrder.push(cat);
-          count++;
-        }
-      }
-    });
-    if (count > 0) {
-      document.getElementById('bulkMenuInput').value = '';
-      renderPresets();
-      saveData();
-      alert(`נוספו ${count} מנות!`);
     }
   }
 
