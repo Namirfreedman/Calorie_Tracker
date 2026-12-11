@@ -350,6 +350,10 @@
   .card { border: 1px solid #e8ebf3; box-shadow: 0 6px 24px rgba(30, 41, 59, 0.06); }
   .card.home-board { background: transparent; border: none; box-shadow: none; padding: 0; }
 
+  .brand-title { display: flex; align-items: center; gap: 7px; background: linear-gradient(90deg, var(--hero-1), var(--hero-2)); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+  .brand-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; background: conic-gradient(from 200deg, var(--cal-1), var(--cal-2), var(--hero-2), var(--pro-2), var(--pro-1), var(--cal-1)); box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(124,58,237,0.18); }
+  .floating-top-bar { border-bottom: none !important; box-shadow: 0 1px 0 rgba(124, 58, 237, 0.10), 0 4px 18px rgba(37, 99, 235, 0.06); }
+  .floating-top-bar::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, var(--cal-1), var(--cal-2), var(--hero-2), var(--hero-1), var(--pro-2), var(--pro-1)); opacity: 0.55; }
   .hero-card {
     position: relative; overflow: hidden; border-radius: 26px; padding: 16px 16px 14px; color: #fff;
     background: linear-gradient(145deg, var(--hero-1) 0%, var(--hero-2) 100%);
@@ -363,17 +367,16 @@
   .streak-chip { font-size: 0.78rem; font-weight: 700; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.25); border-radius: 999px; padding: 3px 10px; white-space: nowrap; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   .streak-chip b { font-weight: 900; }
   .hero-title { position: relative; text-align: center; font-size: 1.05rem; font-weight: 900; margin: 4px 0 10px; letter-spacing: 0.2px; }
-  .hero-rings { position: relative; display: flex; justify-content: center; align-items: center; gap: 18px; }
+  .hero-rings { position: relative; display: flex; justify-content: center; align-items: center; gap: 22px; }
   .ring { position: relative; flex-shrink: 0; }
-  .ring-lg { width: 168px; height: 168px; }
-  .ring-sm { width: 116px; height: 116px; }
+  .ring { width: min(148px, 40vw); height: min(148px, 40vw); }
   .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
   .ring-track { fill: none; stroke: rgba(255,255,255,0.18); stroke-width: 11; }
   .ring-prog { fill: none; stroke-width: 11; stroke-linecap: round; transition: stroke-dashoffset 0.8s cubic-bezier(0.2, 0.9, 0.3, 1); filter: drop-shadow(0 2px 6px rgba(0,0,0,0.15)); }
   .ring-prog.over { stroke: #fda4af !important; }
   .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-  .ring-num { font-size: 2.1rem; font-weight: 900; line-height: 1; direction: ltr; font-variant-numeric: tabular-nums; }
-  .ring-sm .ring-num { font-size: 1.45rem; }
+  .ring-num { font-size: 1.9rem; font-weight: 900; line-height: 1; direction: ltr; font-variant-numeric: tabular-nums; }
+  .ring-num.over { color: #ffe4e6; }
   .ring-lbl { font-size: 0.72rem; font-weight: 700; opacity: 0.85; margin-top: 3px; }
   .hero-foot { position: relative; display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; min-height: 22px; }
   .hero-card .budget-breakdown { margin: 0; color: rgba(255,255,255,0.88); font-size: 0.78rem; }
@@ -1450,7 +1453,7 @@
 <div class="floating-top-bar">
   <div class="header-left-group">
     <button class="btn-icon-top" onclick="openSettingsModal()" title="Settings">⚙</button>
-    <h2>Macro Tracker</h2>
+    <h2 class="brand-title"><span class="brand-dot"></span>Macro Tracker</h2>
   </div>
 
   <div class="topbar-center-slot">
@@ -1532,13 +1535,13 @@
           </div>
           <div class="hero-title">נשאר להיום</div>
           <div class="hero-rings">
-            <div class="ring ring-lg">
+            <div class="ring">
               <svg viewBox="0 0 120 120"><circle class="ring-track" cx="60" cy="60" r="52"/><circle class="ring-prog" id="ringCal" cx="60" cy="60" r="52" stroke="url(#gradCal)"/></svg>
               <div class="ring-center"><span class="ring-num" id="remainingCal">1,800</span><span class="ring-lbl" id="ringCalLbl">קלוריות</span></div>
             </div>
-            <div class="ring ring-sm">
+            <div class="ring">
               <svg viewBox="0 0 120 120"><circle class="ring-track" cx="60" cy="60" r="52"/><circle class="ring-prog" id="ringPro" cx="60" cy="60" r="52" stroke="url(#gradPro)"/></svg>
-              <div class="ring-center"><span class="ring-num" id="remainingPro">140</span><span class="ring-lbl" id="ringProLbl">ג' חלבון</span></div>
+              <div class="ring-center"><span class="ring-num" id="remainingPro">140</span><span class="ring-lbl" id="ringProLbl">חלבון (ג')</span></div>
             </div>
           </div>
           <div class="hero-foot">
@@ -1875,7 +1878,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.20';
+  const APP_VERSION = '1.21';
   /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
   const DAY_START_HOUR = 2;
   function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
@@ -2086,9 +2089,14 @@
     setRing('ringCal', budget > 0 ? eaten / budget : 0);
     setRing('ringPro', targetPro > 0 ? eatenProNow / targetPro : 0);
     document.getElementById('ringCal').classList.toggle('over', remCal < 0);
-    document.getElementById('ringCalLbl').textContent = remCal < 0 ? 'קל׳ מעל' : 'קלוריות';
-    document.getElementById('remainingCal').textContent = Math.abs(remCal).toLocaleString();
-    document.getElementById('ringProLbl').textContent = eatenProNow >= targetPro ? 'חלבון הושלם' : "ג' חלבון";
+    // חריגה בקלוריות = מינוס, מעל יעד החלבון = פלוס
+    const calEl = document.getElementById('remainingCal');
+    calEl.textContent = remCal < 0 ? '−' + Math.abs(remCal).toLocaleString() : remCal.toLocaleString();
+    calEl.classList.toggle('over', remCal < 0);
+    document.getElementById('ringCalLbl').textContent = remCal < 0 ? 'חריגה בקלוריות' : 'קלוריות';
+    const proLeft = Math.round((targetPro - eatenProNow) * 10) / 10;
+    document.getElementById('remainingPro').textContent = proLeft < 0 ? '+' + Math.abs(proLeft) : proLeft === 0 ? '0' : String(proLeft);
+    document.getElementById('ringProLbl').textContent = proLeft <= 0 ? 'חלבון ✓' : "חלבון (ג')";
 
     const h = new Date().getHours(); // שעון הטלפון
     document.getElementById('heroGreeting').textContent =
