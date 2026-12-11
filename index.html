@@ -299,6 +299,41 @@
   .info-body ol { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 8px; }
   .info-body ul { margin: 6px 0 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 4px; }
   .info-body .info-note { margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); background: #f8fafc; border-radius: 10px; padding: 8px 10px; }
+  .eaten-cols { display: flex; gap: 16px; margin-top: 6px; }
+  .eaten-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .eaten-lbl { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
+  .eaten-num { font-size: 1.35rem; font-weight: 900; color: var(--accent-secondary); line-height: 1.1; }
+  .eaten-bar { height: 6px !important; width: 100%; margin-top: 4px; }
+  .eaten-bar .bar-fill { background: var(--accent-secondary); }
+  .btn-add-food { width: 100%; margin-top: 10px; padding: 11px; border-radius: 14px; border: 1.5px dashed var(--tint-blue-border); background: var(--primary-surface); color: var(--accent-primary); font-size: 0.95rem; font-weight: 900; cursor: pointer; touch-action: manipulation; }
+  .btn-add-food:active { transform: scale(0.98); }
+  .week-chart { position: relative; display: flex; align-items: flex-end; gap: 6px; height: 86px; padding: 0 2px 16px; margin-top: 4px; }
+  .week-chart .wc-day { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
+  .week-chart .wc-bar { width: 100%; max-width: 26px; border-radius: 6px 6px 3px 3px; background: var(--tint-blue-border); min-height: 3px; }
+  .week-chart .wc-bar.ok { background: var(--accent-primary); }
+  .week-chart .wc-bar.over { background: var(--status-orange); }
+  .week-chart .wc-bar.none { background: #eef2f7; }
+  .week-chart .wc-lbl { position: absolute; bottom: -15px; font-size: 0.62rem; font-weight: 700; color: var(--text-subtle); }
+  .week-chart .wc-target { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--text-subtle); opacity: 0.6; pointer-events: none; }
+  .week-chart .wc-target span { position: absolute; inset-inline-start: 0; top: -14px; font-size: 0.6rem; font-weight: 800; color: var(--text-subtle); background: #fff; padding: 0 3px; }
+  .cat-count { font-size: 0.72rem; font-weight: 800; color: var(--text-subtle); background: #f1f5f9; border-radius: 999px; padding: 1px 7px; }
+  .info-short { list-style: none; padding: 0 !important; margin: 0; gap: 10px !important; }
+  .info-short li { background: #f8fafc; border-radius: 10px; padding: 9px 11px; }
+  .added-snack { position: fixed; left: 50%; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 950; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 32px); background: #0f172a; color: #fff; border-radius: 999px; padding: 9px 16px 9px 12px; font-size: 0.88rem; font-weight: 700; box-shadow: 0 8px 24px rgba(15,23,42,0.25); transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2); white-space: nowrap; }
+  .added-snack.show { opacity: 1; transform: translate(-50%, 0); }
+  .added-snack span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .added-check { width: 20px; height: 20px; border-radius: 50%; background: var(--status-green); display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 900; flex-shrink: 0; }
+  .added-snack.show .added-check { animation: checkPop 0.4s ease 0.1s both; }
+  @keyframes checkPop { 0% { transform: scale(0.3); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  .log-item-row.row-new { animation: rowNew 1.4s ease; }
+  @keyframes rowNew { 0% { background: var(--tint-green-bg); transform: translateX(8px); } 25% { transform: translateX(0); } 100% { background: transparent; } }
+  #backupModal { z-index: 2600; } /* נפתח מעל חלון ההגדרות */
+  .backup-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .backup-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--card-border); background: #fff; cursor: pointer; text-align: right; touch-action: manipulation; }
+  .backup-item:active { background: var(--primary-surface); border-color: var(--tint-blue-border); }
+  .backup-day { flex: 1; font-size: 0.95rem; font-weight: 800; color: var(--text-main); }
+  .backup-meta { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+  .backup-empty { text-align: center; font-size: 0.85rem; color: var(--text-muted); padding: 16px 0; }
   .labeled-row { align-items: flex-end; }
   .labeled-cell { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .labeled-cell label { font-size: 0.78rem; font-weight: 800; color: var(--text-muted); text-align: center; }
@@ -819,7 +854,8 @@
   .bank-pill-mini.active-pos { background: var(--tint-green-bg); color: var(--status-green); }
   .bank-pill-mini.active-neg { background: var(--danger-soft-bg); color: var(--danger-soft-text); }
   .onb-overlay { position: fixed; inset: 0; z-index: 3000; background: var(--bg-page); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
-  .onb-demo-badge { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: #fff7ed; color: var(--status-orange); border: 1.5px solid #fed7aa; border-radius: 999px; padding: 4px 12px; font-size: 0.75rem; font-weight: 800; white-space: nowrap; }
+  .onb-demo-bar { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff7ed; color: var(--status-orange); border: 1.5px solid #fed7aa; border-radius: 14px; padding: 6px 8px 6px 12px; font-size: 0.78rem; font-weight: 800; }
+  .onb-demo-bar button { border: none; background: #fff; color: var(--status-orange); border-radius: 10px; padding: 6px 10px; font-size: 0.8rem; font-weight: 900; cursor: pointer; }
   .onb-card { width: 100%; max-width: 400px; background: #fff; border: 2px solid var(--card-border); border-radius: 24px; padding: 22px 20px; box-shadow: var(--card-shadow); text-align: center; }
   .onb-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
   .onb-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--card-border); transition: all 0.2s; }
@@ -1400,6 +1436,7 @@
           <div class="gm-avg"><span class="gm-avg-lbl">קלוריות</span><b id="weeklyAvgCal">0</b><span class="gm-bar"><i id="weeklyAvgCalBar"></i></span></div>
           <div class="gm-avg"><span class="gm-avg-lbl">חלבון</span><b id="weeklyAvgPro">0</b><span class="gm-bar"><i id="weeklyAvgProBar"></i></span></div>
         </div>
+        <div class="week-chart" id="weekChart"></div>
       </div>
       <div class="gm-toggle"><span class="gm-toggle-txt">ממוצע שבועי</span><span class="gm-toggle-chev">▼</span></div>
     </div>
@@ -1429,15 +1466,19 @@
         </div>
 
         <div class="stats-secondary-row single">
-          <div class="stat-chip-box">
-            <div class="chip-title">🍽️ נאכל היום</div>
-            <div style="display:flex; justify-content:space-around; align-items:baseline; margin-top:4px;">
-              <span style="font-size:1.35rem; font-weight:900; color:var(--accent-secondary);" id="eatenCal">0</span>
-              <span style="font-size:0.95rem; color:var(--text-subtle);">|</span>
-              <span style="font-size:1.35rem; font-weight:900; color:var(--accent-secondary);" id="eatenPro">0</span>
-            </div>
-            <div class="bar-container" style="height:6px; margin-top:6px;">
-              <div id="barEatenCal" class="bar-fill" style="background: var(--accent-secondary);"></div>
+          <div class="stat-chip-box eaten-box">
+            <div class="chip-title">נאכל היום</div>
+            <div class="eaten-cols">
+              <div class="eaten-col">
+                <span class="eaten-lbl">קלוריות</span>
+                <span class="eaten-num" id="eatenCal">0</span>
+                <div class="bar-container eaten-bar"><div id="barEatenCal" class="bar-fill"></div></div>
+              </div>
+              <div class="eaten-col">
+                <span class="eaten-lbl">חלבון (ג')</span>
+                <span class="eaten-num" id="eatenPro">0</span>
+                <div class="bar-container eaten-bar"><div id="barEatenPro" class="bar-fill"></div></div>
+              </div>
             </div>
           </div>
         </div>
@@ -1446,16 +1487,17 @@
       <!-- התפריט של היום: תמיד פתוח -->
       <div class="today-menu-card">
         <div class="today-menu-head">
-          <span class="today-menu-title">🍽️ התפריט של היום</span>
+          <span class="today-menu-title">התפריט של היום</span>
           <span class="today-menu-sum" id="todayMenuSum"></span>
         </div>
         <div class="day-items-container" id="todayMenuList"></div>
+        <button type="button" class="btn-add-food" onclick="goToPageIndex(PAGE_ADD)">+ הוסף אוכל</button>
       </div>
 
       <div class="collapsible-wrapper">
         <button class="btn-toggle-box-green" id="btnToggleLogs" onclick="toggleLogs()">
           <span></span>
-          <span id="btnToggleLogsTitle">📜 היסטוריה שבועית (0)</span>
+          <span id="btnToggleLogsTitle">היסטוריה שבועית (0)</span>
           <span style="font-size:0.8rem;">▼</span>
         </button>
         <div class="collapsible-box" id="logsContent">
@@ -1470,7 +1512,7 @@
     
     <div class="card">
       <div class="entry-flat-section" id="entryBox">
-        <div class="entry-flat-title" id="entryTitle">🔍 הזנת מנה מהירה</div>
+        <div class="entry-flat-title" id="entryTitle">הוספת אוכל</div>
         
         <div class="search-wrapper">
           <input type="text" id="entryNameInput" placeholder="חפש מנה במאגר או הקלד חדשה..." autocomplete="off" oninput="handleLiveSearch(this.value)">
@@ -1512,7 +1554,7 @@
       <div class="goals-card-header" onclick="togglePoolOptionsDrawer()">
         <button type="button" class="btn-spare-help pool-help-btn" onclick="event.stopPropagation(); openInfo('poolHelp')" title="איך שומרים מנה למאגר?">?</button>
         <div class="goals-title">
-          <span>📦 אפשרויות שמירה למאגר</span>
+          <span>שמירה למאגר</span>
         </div>
         <span class="goals-chevron" id="poolDrawerChevron">▼</span>
       </div>
@@ -1558,8 +1600,8 @@
   <div class="screen-tab" id="screenDb">
     <div class="card" id="poolCard">
       <div class="pool-tabs">
-        <button class="pool-tab-btn" id="tabMyFood" onclick="handlePoolTabClick('myfood')">⭐ האוכל שלי (0)</button>
-        <button class="pool-tab-btn" id="tabBase" onclick="handlePoolTabClick('base')">⚖️ מאגר בסיס (0)</button>
+        <button class="pool-tab-btn" id="tabMyFood" onclick="handlePoolTabClick('myfood')">האוכל שלי (0)</button>
+        <button class="pool-tab-btn" id="tabBase" onclick="handlePoolTabClick('base')">מאגר בסיס (0)</button>
       </div>
 
       <div class="burn-action-wrap" id="myFoodSpecialActions">
@@ -1571,21 +1613,24 @@
   </div>
 </div>
 
+<div class="added-snack" id="addedSnack"><span class="added-check">✓</span><span id="addedSnackText"></span></div>
+
 <!-- Onboarding: מסך פתיחה למשתמש חדש -->
 <div id="onboarding" class="onb-overlay" style="display:none;">
-  <div class="onb-demo-badge" id="onbDemoBadge">מצב דמו — שום דבר לא נשמר</div>
+  <div class="onb-demo-bar" id="onbDemoBadge">
+    <span>מצב דמו · שום דבר לא נשמר</span>
+    <button type="button" onclick="exitOnboardingDemo()">✕ יציאה</button>
+  </div>
   <div class="onb-card">
     <div class="onb-dots"><span></span><span></span><span></span></div>
 
     <div class="onb-step" data-step="0">
       <div class="onb-emoji">👋</div>
       <h2>ברוכים הבאים</h2>
-      <p class="onb-sub">אפליקציה פשוטה לעקוב כמה אוכלים ביום.</p>
       <ul class="onb-list">
-        <li><span>🍽️</span><div>מוסיפים כל מה שאוכלים במסך <b>הוספה</b>.</div></li>
-        <li><span>🏠</span><div>במסך <b>בית</b> רואים כמה נשאר לאכול היום.</div></li>
-        <li><span>🏦</span><div>אכלת פחות? היתרה עוברת למחר. אכלת יותר? זה יורד מהימים הבאים. כל יתרה נשמרת 3 ימים.</div></li>
-        <li><span>🏃</span><div>עשית אימון נוסף? מוסיפים אותו במסך <b>מאגר</b>, והוא מגדיל את מה שמותר לאכול היום.</div></li>
+        <li><span>🍽️</span><div>מוסיפים מה שאכלת</div></li>
+        <li><span>🏠</span><div>רואים כמה נשאר להיום</div></li>
+        <li><span>🏦</span><div>עודף או חוב עוברים ל-3 הימים הבאים</div></li>
       </ul>
       <button class="onb-btn" onclick="onbGo(1)">הבא</button>
     </div>
@@ -1613,9 +1658,20 @@
       <div class="onb-emoji">✅</div>
       <h2>הכול מוכן!</h2>
       <p class="onb-sub" id="onbSummary"></p>
-      <p class="onb-sub">טיפ: במסך <b>מאגר</b> יש רשימה של מאכלים נפוצים עם ערכים מוכנים.</p>
       <button class="onb-btn" id="onbFinishBtn" onclick="finishOnboarding()">בוא נתחיל</button>
     </div>
+  </div>
+</div>
+
+<!-- Popup: restore from backup -->
+<div class="modal-overlay" id="backupModal" onclick="closeInfo(event, 'backupModal')">
+  <div class="modal-box mini-modal" onclick="event.stopPropagation()">
+    <div class="modal-header-bar">
+      <h3>שחזור מגיבוי</h3>
+      <button class="modal-close-btn" onclick="closeInfo(null, 'backupModal')">✕</button>
+    </div>
+    <div class="set-hint" style="text-align:center;">בחר יום — הנתונים יחזרו למצב של אותו יום</div>
+    <div id="backupList" class="backup-list"></div>
   </div>
 </div>
 
@@ -1623,23 +1679,15 @@
 <div class="modal-overlay" id="poolHelp" onclick="closeInfo(event, 'poolHelp')">
   <div class="modal-box mini-modal" onclick="event.stopPropagation()">
     <div class="modal-header-bar">
-      <h3>❓ איך שומרים מנה למאגר?</h3>
+      <h3>סוגי שמירה</h3>
       <button class="modal-close-btn" onclick="closeInfo(null, 'poolHelp')">✕</button>
     </div>
     <div class="info-body">
-      <ol>
-        <li>במסך <b>הוספה</b> כותבים <b>שם</b>, <b>קלוריות</b> ו<b>חלבון</b>.</li>
-        <li>פותחים את <b>📦 אפשרויות שמירה למאגר</b> ובוחרים איך לשמור:
-          <ul>
-            <li><b>100 גרם / מ"ל</b> — הערכים ל-100 גרם, כמו בטבלה על האריזה. בפעם הבאה כותבים כמה גרם אכלת, והחישוב אוטומטי.</li>
-            <li><b>מנה קבועה</b> — מנה שתמיד זהה, למשל "השייק שלי". לחיצה אחת מוסיפה אותה.</li>
-            <li><b>לפי יחידה</b> — הערכים ליחידה אחת, ומשקל של יחידה (למשל ביצה ≈ 50 גרם).</li>
-          </ul>
-        </li>
-        <li>כותבים <b>קטגוריה</b> (למשל "ארוחת בוקר") או בוחרים קיימת.</li>
-        <li><b>שמור למאגר</b> — רק שומר. <b>מאגר + תפריט</b> — שומר וגם מוסיף להיום.</li>
-      </ol>
-      <div class="info-note">המנה תופיע במסך <b>מאגר</b> ← <b>⭐ האוכל שלי</b>. לחיצה עליה מוסיפה אותה בפעם הבאה.</div>
+      <ul class="info-short">
+        <li><b>100 גרם</b> — ערכים מהאריזה, ואז כותבים כמה גרם אכלת</li>
+        <li><b>מנה קבועה</b> — תמיד אותה מנה</li>
+        <li><b>לפי יחידה</b> — ערכים ליחידה אחת (ביצה, פרוסה)</li>
+      </ul>
     </div>
   </div>
 </div>
@@ -1648,12 +1696,12 @@
 <div class="modal-overlay" id="spareInfoModal" onclick="closeSpareInfo(event)">
   <div class="modal-box mini-modal" onclick="event.stopPropagation()">
     <div class="modal-header-bar">
-      <h3>🏦 ספייר — 3 ימים אחרונים</h3>
+      <h3>ספייר · 3 ימים אחרונים</h3>
       <button class="modal-close-btn" onclick="closeSpareInfo()">✕</button>
     </div>
     <div class="spare-total" id="spareTotalLine"></div>
     <div id="bankDetailsList"></div>
-    <div class="spare-explain">אכלת פחות מהיעד = עודף. אכלת יותר = חוב.<br>עודף וחוב מקזזים זה את זה. כל יום נשמר 3 ימים ואז נמחק.</div>
+    <div class="spare-explain">עודף או חוב של כל יום נשמר ל-3 ימים ואז נמחק</div>
   </div>
 </div>
 
@@ -1661,7 +1709,7 @@
 <div class="modal-overlay" id="settingsModal" onclick="closeSettingsModal(event)">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="modal-header-bar">
-      <h3>⚙ הגדרות וניהול</h3>
+      <h3>הגדרות</h3>
       <button class="modal-close-btn" onclick="closeSettingsModal()">✕</button>
     </div>
 
@@ -1669,7 +1717,7 @@
       <div class="set-section" id="setSec_goals">
         <button type="button" class="set-head" onclick="toggleSettingAccordion('goals')">
           <span class="set-num">1</span>
-          <span class="set-title">🎯 מטרות ותוכנית</span>
+          <span class="set-title">מטרות ותוכנית</span>
           <span class="set-chev">▼</span>
         </button>
         <div class="set-body">
@@ -1699,15 +1747,15 @@
       <div class="set-section" id="setSec_data">
         <button type="button" class="set-head" onclick="toggleSettingAccordion('data')">
           <span class="set-num">2</span>
-          <span class="set-title">💾 היסטוריה וגיבוי</span>
+          <span class="set-title">היסטוריה וגיבוי</span>
           <span class="set-chev">▼</span>
         </button>
         <div class="set-body">
           <div class="set-hint" id="archiveCountText">כל מה שאכלת נשמר כאן.</div>
           <button class="set-btn" onclick="toggleArchiveViewer()">👁️ צפייה בכל ההיסטוריה</button>
           <div class="archive-viewer-box" id="archiveViewerBox"></div>
-          <div class="set-hint">הנתונים נשמרים בענן אוטומטית, ויש גיבוי בכל יום ראשון.</div>
-          <button class="set-btn" onclick="restoreWeeklyBackup()">🗓 שחזור מגיבוי שבועי</button>
+          <div class="set-hint">גיבוי אוטומטי כל לילה, 14 ימים אחורה.</div>
+          <button class="set-btn" onclick="openBackupList()">🗓 שחזור מגיבוי</button>
           <div class="set-row">
             <button class="set-btn" onclick="exportBackupTxt()">📤 שמור לקובץ</button>
             <button class="set-btn" onclick="document.getElementById('importFile').click()">📥 טען מקובץ</button>
@@ -1719,7 +1767,7 @@
       <div class="set-section" id="setSec_users" style="display:none;">
         <button type="button" class="set-head" onclick="toggleSettingAccordion('users')">
           <span class="set-num">3</span>
-          <span class="set-title">🛠 ניהול</span>
+          <span class="set-title">ניהול</span>
           <span class="set-chev">▼</span>
         </button>
         <div class="set-body">
@@ -1744,7 +1792,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.18';
+  const APP_VERSION = '1.19';
   /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
   const DAY_START_HOUR = 2;
   function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
@@ -1944,6 +1992,28 @@
     }
   }
 
+  /* גרף 7 הימים האחרונים (בלי היום) — עמודה לכל יום וקו יעד */
+  function renderWeekChart() {
+    const el = document.getElementById('weekChart');
+    if (!el) return;
+    const source = (archiveLogs && archiveLogs.length) ? archiveLogs : logs;
+    const letters = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+    const days = [];
+    for (let n = 7; n >= 1; n--) {
+      const d = appNow(); d.setDate(d.getDate() - n);
+      const t = getDayTotals(toLocalDateStr(d), source);
+      days.push({ letter: letters[d.getDay()], eaten: t.hasFood ? t.eaten : null });
+    }
+    const max = Math.max(targetCal * 1.25, ...days.map(x => x.eaten || 0));
+    const h = 70; // גובה שטח העמודות
+    el.innerHTML = days.map(x => {
+      const cls = x.eaten === null ? 'none' : (x.eaten > targetCal + 100 ? 'over' : 'ok');
+      const height = x.eaten === null ? 3 : Math.max(4, Math.round((x.eaten / max) * h));
+      const title = x.eaten === null ? 'אין נתונים' : `${x.eaten.toLocaleString()} קל'`;
+      return `<div class="wc-day"><div class="wc-bar ${cls}" style="height:${height}px" title="${title}"></div><span class="wc-lbl">${x.letter}</span></div>`;
+    }).join('') + `<div class="wc-target" style="bottom:${16 + Math.round((targetCal / max) * h)}px"><span>יעד</span></div>`;
+  }
+
   function updateProgramDurationDisplay() {
     const start = new Date(programStartDate + 'T00:00:00');
     const now = appNow(); // שעון הטלפון המקומי, עם החלפת יום ב-02:00 כמו בשאר האפליקציה
@@ -2047,7 +2117,7 @@
       if (m.type === 'base') {
         const unitSuffix = m.data.unitWeight ? `100ג / ${m.data.unitName || 'יח'}` : '100ג';
         row.innerHTML = `
-          <span>⚖️ ${m.data.name}</span>
+          <span>${m.data.name}</span>
           <span class="dropdown-item-meta">${m.data.cal} קל' | ${m.data.pro} (${unitSuffix})</span>
         `;
         row.onclick = () => {
@@ -2354,6 +2424,17 @@
     showToast(`🏃 נוספו ${burned} קלוריות לתקציב היום`);
   }
 
+  /* אישור הוספה: בועה קטנה מעל הלשוניות + הדגשת השורה החדשה בתפריט של היום */
+  let addedSnackTimer = null, justAddedId = null;
+  function showAddedFeedback(logObj) {
+    justAddedId = logObj.id;
+    const snack = document.getElementById('addedSnack');
+    document.getElementById('addedSnackText').textContent = `${logObj.name} · ${logObj.cal.toLocaleString()} קל'`;
+    snack.classList.remove('show'); void snack.offsetWidth; snack.classList.add('show');
+    clearTimeout(addedSnackTimer);
+    addedSnackTimer = setTimeout(() => snack.classList.remove('show'), 1800);
+  }
+
   function showToast(text) {
     const el = document.getElementById('toastMsg');
     if (!el) return;
@@ -2593,44 +2674,68 @@
     showToast('הנתונים שוחזרו מהענן');
   }
 
-  /* גיבוי שבועי: נוצר בשרת בכל יום ראשון. בפתיחה מוודאים בשקט שקיים גיבוי לשבוע הזה */
-  function ensureWeeklyBackup() {
+  /* גיבוי יומי: נוצר בשרת כל לילה. בפתיחה מוודאים בשקט שקיים גיבוי מהיום */
+  function ensureDailyBackup() {
     fetch('/api/backup', { method: 'POST', headers: apiHeaders() }).catch(() => {});
   }
 
-  async function restoreWeeklyBackup() {
-    let dates;
+  function backupDayLabel(dateStr) {
+    const today = toLocalDateStr(new Date());
+    const diff = daysBetween(dateStr, today);
+    if (diff === 0) return 'היום';
+    if (diff === 1) return 'אתמול';
+    if (diff === 2) return 'שלשום';
+    return formatLogDateTitle(dateStr);
+  }
+
+  async function openBackupList() {
+    const listEl = document.getElementById('backupList');
+    listEl.innerHTML = '<div class="backup-empty">טוען...</div>';
+    openInfo('backupModal');
+    let items;
     try {
       const res = await fetch('/api/backup?list=1', { cache: 'no-store', headers: apiHeaders() });
-      if (res.status === 401) { alert('🔑 מפתח הסנכרון שגוי או חסר.'); return; }
-      dates = (await res.json()).backups || [];
-    } catch (e) { alert('לא ניתן להתחבר לענן כרגע.'); return; }
-    if (dates.length === 0) { alert('עדיין אין גיבויים שבועיים.'); return; }
+      if (!res.ok) throw new Error(res.status);
+      const j = await res.json();
+      items = j.items || (j.backups || []).map(date => ({ date }));
+    } catch (e) { listEl.innerHTML = '<div class="backup-empty">אין חיבור לאינטרנט כרגע</div>'; return; }
+    if (!items.length) { listEl.innerHTML = '<div class="backup-empty">עדיין אין גיבויים. הראשון ייווצר הלילה.</div>'; return; }
+    listEl.innerHTML = '';
+    items.forEach(it => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'backup-item';
+      const day = document.createElement('span'); day.className = 'backup-day'; day.textContent = backupDayLabel(it.date);
+      b.appendChild(day);
+      if (it.presets !== undefined) {
+        const meta = document.createElement('span'); meta.className = 'backup-meta';
+        meta.textContent = `${it.presets} מנות · ${it.entries} רשומות`;
+        b.appendChild(meta);
+      }
+      b.onclick = () => restoreBackupDate(it.date);
+      listEl.appendChild(b);
+    });
+  }
 
-    const list = dates.map((d, i) => `${i + 1}. ${formatLogDateTitle(d)}`).join('\n');
-    const pick = prompt(`איזה גיבוי לשחזר? (הזן מספר)\n\n${list}`);
-    if (pick === null) return;
-    const date = dates[parseInt(pick, 10) - 1];
-    if (!date) { alert('מספר לא תקין'); return; }
-
+  async function restoreBackupDate(date) {
     let d;
     try {
       const res = await fetch('/api/backup?date=' + encodeURIComponent(date), { cache: 'no-store', headers: apiHeaders() });
       d = (await res.json()).result;
-    } catch (e) { alert('לא ניתן להתחבר לענן כרגע.'); return; }
+    } catch (e) { alert('אין חיבור לאינטרנט כרגע'); return; }
     if (!d) { alert('הגיבוי לא נמצא'); return; }
-
-    if (!confirm(`לשחזר את הגיבוי מ${formatLogDateTitle(date)}?\n(${(d.presets || []).length} מנות, ${(d.archiveLogs || []).length} רשומות בארכיון)\nאפשר לבטל עם "חזור".`)) return;
-    pushState('שחזור גיבוי שבועי');
+    if (!confirm(`לשחזר את הנתונים מ${backupDayLabel(date)}?\nאפשר לבטל אחר כך עם "בטל".`)) return;
+    pushState('שחזור מגיבוי');
     applyCloudData(d, 0);
     lastSavedJson = null;
     saveData(); // הגיבוי המשוחזר הופך לגרסה העדכנית ומסתנכרן לענן
+    closeInfo(null, 'backupModal');
     closeSettingsModal();
     renderLogs();
     applyPoolTabUI();
     renderPresets();
     updateDisplay();
-    showToast('הגיבוי שוחזר');
+    showToast('הנתונים שוחזרו');
   }
 
   /* === מסך פתיחה למשתמש חדש (ובדמו למנהל — בלי לשמור כלום) === */
@@ -2656,9 +2761,14 @@
     document.getElementById('onboarding').style.display = 'flex';
     document.body.classList.add('modal-open');
   }
+  function exitOnboardingDemo() {
+    document.getElementById('onboarding').style.display = 'none';
+    document.body.classList.remove('modal-open');
+  }
   function onbSubmitGoals() {
-    const cal = parseInt(document.getElementById('onbCal').value, 10);
-    const pro = parseInt(document.getElementById('onbPro').value, 10);
+    let cal = parseInt(document.getElementById('onbCal').value, 10);
+    let pro = parseInt(document.getElementById('onbPro').value, 10);
+    if (onbDemo) { if (!cal) cal = 1800; if (isNaN(pro)) pro = 120; } // בדמו אפשר לדלג
     if (!(cal >= 800 && cal <= 6000)) { alert('נא להזין יעד קלוריות בין 800 ל-6000'); return; }
     if (!(pro >= 0 && pro <= 400)) { alert('נא להזין יעד חלבון (0–400 גרם)'); return; }
     const names = { cut: 'חיטוב', bulk: 'מסה', maintain: 'שמירה' };
@@ -2680,7 +2790,7 @@
     document.getElementById('onboarding').style.display = 'none';
     document.body.classList.remove('modal-open');
     goToPageIndex(PAGE_HOME);
-    if (onbDemo) showToast('הדמו הסתיים — שום דבר לא השתנה');
+    if (onbDemo) showToast('הדמו הסתיים');
   }
   // משתמש חדש באמת: הענן ענה, ואין לו שום נתונים
   let cloudReachedOk = false;
@@ -2749,8 +2859,8 @@
     container.innerHTML = '';
 
     const baseCount = (typeof BASE_FOODS !== 'undefined') ? BASE_FOODS.length : 0;
-    document.getElementById('tabMyFood').textContent = `⭐ האוכל שלי (${presets.length})`;
-    document.getElementById('tabBase').textContent = `⚖️ מאגר בסיס (${baseCount})`;
+    document.getElementById('tabMyFood').textContent = `האוכל שלי (${presets.length})`;
+    document.getElementById('tabBase').textContent = `מאגר בסיס (${baseCount})`;
 
     container.style.display = 'block';
 
@@ -2760,7 +2870,7 @@
     }
 
     if (presets.length === 0) {
-      container.innerHTML = `<div style="text-align:center; font-size:0.85rem; color:var(--text-muted); padding:16px; line-height:1.5;">עוד אין מנות שמורות.<br>במסך <b>🍽️ הוספה</b> אפשר לשמור מנה קבועה למאגר,<br>או לבחור מנה מוכנה ב<b>⚖️ מאגר בסיס</b>.<br><button type="button" class="set-link" onclick="openInfo('poolHelp')">❓ איך שומרים מנה?</button></div>`;
+      container.innerHTML = `<div style="text-align:center; font-size:0.85rem; color:var(--text-muted); padding:16px; line-height:1.5;">עוד אין מנות שמורות.<br>שומרים מנה במסך <b>הוספה</b>,<br>או לבחור מנה מוכנה ב<b>מאגר בסיס</b>.</div>`;
       return;
     }
 
@@ -2780,7 +2890,7 @@
 
       block.innerHTML = `
         <div class="category-header" data-cat-idx="${catIdx}" onclick="toggleCategoryAccordion('${catKey.replace(/'/g, "\\'")}')">
-          <span class="category-title">📂 ${catName} (${catPresets.length})</span>
+          <span class="category-title">${catName} <small class="cat-count">${catPresets.length}</small></span>
           <span class="category-chevron">▼</span>
         </div>
         <div class="category-content">
@@ -2801,8 +2911,8 @@
         
         const mode = p.portionMode || (p.isPer100g ? 'per100g' : 'fixed');
         let labelText = `${p.name} (${p.cal} קל' | ${p.pro}ג')`;
-        if (mode === 'per100g') labelText = `⚖️ ${p.name} (${p.cal} קל' | ${p.pro}ג' ל-100ג)`;
-        if (mode === 'customUnit') labelText = `⚖️ ${p.name} (${p.cal} קל' | ${p.pro}ג' ליח' ~${p.unitWeight}ג)`;
+        if (mode === 'per100g') labelText = `${p.name} (${p.cal} קל' | ${p.pro}ג' ל-100ג)`;
+        if (mode === 'customUnit') labelText = `${p.name} (${p.cal} קל' | ${p.pro}ג' ליח' ~${p.unitWeight}ג)`;
 
         itemWrap.innerHTML = `
           <button class="preset-btn" onclick="handlePresetClick(${realIdx})">${labelText}</button>
@@ -3123,7 +3233,7 @@
 
       block.innerHTML = `
         <div class="category-header" data-base-cat-idx="${catIdx}" onclick="toggleCategoryAccordion('${catKey}')">
-          <span class="category-title">📂 ${catName} (${catItems.length})</span>
+          <span class="category-title">${catName} <small class="cat-count">${catItems.length}</small></span>
           <span class="category-chevron">▼</span>
         </div>
         <div class="category-content">
@@ -3143,7 +3253,7 @@
         
         wrap.innerHTML = `
           <button class="base-food-btn">
-            <span>⚖️ ${item.name}</span>
+            <span>${item.name}</span>
             <span class="meta-tag">${item.cal} קל' | ${item.pro} (${unitSuffix})</span>
           </button>
         `;
@@ -3536,6 +3646,7 @@
     const barRemPro = document.getElementById('barRemainingPro');
     barRemPro.style.width = proRemPercent + '%';
 
+    document.getElementById('barEatenPro').style.width = Math.min(100, Math.max(0, (eatenPro / Math.max(1, targetPro)) * 100)) + '%';
     const barEatCal = document.getElementById('barEatenCal');
     barEatCal.style.width = calEatenPercent + '%';
 
@@ -3543,6 +3654,7 @@
     
     renderBankDetailsDrawer(ledger);
     calculateWeeklyStats();
+    renderWeekChart();
     document.getElementById('weeklyAvgCalBar').style.background = document.getElementById('weeklyAvgCal').style.color || '';
     document.getElementById('weeklyAvgProBar').style.background = document.getElementById('weeklyAvgPro').style.color || '';
     updateProgramDurationDisplay();
@@ -3612,17 +3724,22 @@
     const t = getDayTotals(todayStr);
     document.getElementById('todayMenuSum').textContent = items.length ? `${t.eaten.toLocaleString()} קל' · ${t.pro} ג' חלבון` : '';
     if (items.length === 0) {
-      list.innerHTML = '<div class="today-menu-empty">עוד לא נוסף אוכל היום.<br>מוסיפים במסך <b>🍽️ הוספה</b> למטה.</div>';
+      list.innerHTML = '<div class="today-menu-empty">עוד לא נוסף אוכל היום</div>';
       return;
     }
-    items.forEach(item => list.appendChild(buildLogRow(item)));
+    items.forEach(item => {
+      const row = buildLogRow(item);
+      if (item.id === justAddedId) row.classList.add('row-new');
+      list.appendChild(row);
+    });
+    justAddedId = null;
   }
 
   function renderLogs() {
     renderTodayMenu();
     const logList = document.getElementById('logs');
     logList.innerHTML = '';
-    document.getElementById('btnToggleLogsTitle').textContent = `📜 היסטוריה שבועית (${getTodayLogsCount()})`;
+    document.getElementById('btnToggleLogsTitle').textContent = `היסטוריה שבועית (${getTodayLogsCount()})`;
 
     if (logs.length === 0) {
       logList.innerHTML = '<div style="text-align:center; font-size:0.85rem; color:var(--text-muted); padding:14px 0;">אין הזנות רשומות כרגע</div>';
@@ -3904,7 +4021,7 @@
     editingLogIndex = -1;
     clearEntryInputs();
     document.getElementById('catRow').style.display = 'block';
-    document.getElementById('entryTitle').textContent = '🔍 הזנת מנה מהירה';
+    document.getElementById('entryTitle').textContent = 'הוספת אוכל';
     document.getElementById('defaultActionBtns').style.display = 'flex';
     document.getElementById('logEditActionBtns').style.display = 'none';
   }
@@ -4004,9 +4121,9 @@
     archiveLogs.unshift(logObj);
 
     clearEntryInputs();
+    showAddedFeedback(logObj);
     renderLogs();
     updateDisplay();
-    showToast('מנה נוספה לתפריט!');
   }
 
   function actionAddPool() {
@@ -4054,9 +4171,9 @@
     logs.unshift(logObj);
     archiveLogs.unshift(logObj);
 
+    showAddedFeedback(logObj);
     renderLogs();
     updateDisplay();
-    showToast('מנה נוספה לתפריט ולמאגר!');
   }
 
   function addPresetEntry(idx) {
@@ -4071,7 +4188,7 @@
     logs.unshift(logObj);
     archiveLogs.unshift(logObj);
 
-    showToast('מנה נוספה לתפריט!');
+    showAddedFeedback(logObj);
     renderLogs();
     updateDisplay();
   }
@@ -4580,7 +4697,7 @@ ${code}
       updateDisplay();
     });
   }
-  runCloudStartupSync().then(ensureWeeklyBackup);
+  runCloudStartupSync().then(ensureDailyBackup);
 
   // אייפון: אם העמוד כולו זז (למשל אחרי סגירת מקלדת) — מחזירים אותו למקום כדי שהלחיצות למעלה יעבדו
   function pinPageToTop() {

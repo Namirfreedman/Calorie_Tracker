@@ -57,6 +57,7 @@ export default async function handler(req, res) {
       for (const d of dates) await redis(["DEL", `${backupKey}:${d}`]);
       await redis(["DEL", dataKey]);
       await redis(["DEL", backupKey]);
+      await redis(["DEL", `${backupKey}:meta`]);
       await redis(["HDEL", USERS_KEY, hash]);
       await redis(["SADD", REMOVED_KEY, rec.id]);
     } else {

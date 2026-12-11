@@ -1,22 +1,15 @@
 import { resolveUser, allUsers, redis } from "./_users.js";
 
-// גיבוי שבועי: שומר עותק של הנתונים בכל יום ראשון (שעון ישראל), שומר 8 גיבויים אחרונים — לכל משתמש בנפרד.
-// Vercel Cron (ימי ראשון) מגבה את כל המשתמשים. האפליקציה בפתיחה מוודאת גיבוי רק למשתמש שלה.
-const KEEP = 8;
+// גיבוי יומי: עותק אחד ליום (שעון ישראל), שומר 14 ימים אחרונים — לכל משתמש בנפרד.
+// Vercel Cron (כל לילה) מגבה את כל המשתמשים. האפליקציה בפתיחה מוודאת גיבוי רק למשתמש שלה.
+const KEEP = 14;
+const todayIL = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
 
 function isCron(req) {
   const ua = req.headers["user-agent"] || "";
   if (ua.startsWith("vercel-cron/")) return true;
   const cronSecret = process.env.CRON_SECRET;
   return !!cronSecret && req.headers.authorization === `Bearer ${cronSecret}`;
-}
-
-// תאריך (YYYY-MM-DD) של יום ראשון האחרון לפי שעון ישראל
-function lastSundayIL() {
-  const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jerusalem" }));
-  now.setDate(now.getDate() - now.getDay());
-  const p = (n) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
 }
 
 export default async function handler(req, res) {
@@ -29,18 +22,24 @@ export default async function handler(req, res) {
   if (!cron && !user) return res.status(401).json({ error: "Unauthorized" });
 
 
-  // יוצר גיבוי למשתמש אם עוד אין גיבוי מיום ראשון האחרון
+  // יוצר גיבוי למשתמש אם עוד אין גיבוי מהיום
   const backupUser = async (u) => {
-    const sunday = lastSundayIL();
-    const list = (await redis(["LRANGE", u.backupKey, 0, 0])) || [];
-    if (list[0] && list[0] >= sunday) return { user: u.name, created: false, latest: list[0] };
+    const today = todayIL();
+    const list = (await redis(["LRANGE", u.backupKey, 0, -1])) || [];
+    if (list[0] === today) return { user: u.name, created: false, latest: today };
     let data = await redis(["GET", u.dataKey]);
     if (!data) return { user: u.name, created: false, reason: "no data" };
     if (typeof data !== "string") data = JSON.stringify(data);
-    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
-    await redis(["SET", `${u.backupKey}:${today}`, data, "EX", 60 * 60 * 24 * 7 * (KEEP + 2)]);
+    let meta = {};
+    try {
+      const d = JSON.parse(data);
+      meta = { presets: (d.presets || []).length, entries: (d.archiveLogs || d.logs || []).length };
+    } catch (e) {}
+    await redis(["SET", `${u.backupKey}:${today}`, data, "EX", 60 * 60 * 24 * (KEEP + 2)]);
+    await redis(["HSET", `${u.backupKey}:meta`, today, JSON.stringify(meta)]);
     await redis(["LPUSH", u.backupKey, today]);
     await redis(["LTRIM", u.backupKey, 0, KEEP - 1]);
+    for (const old of list.slice(KEEP - 1)) await redis(["HDEL", `${u.backupKey}:meta`, old]);
     return { user: u.name, created: true, date: today };
   };
 
@@ -52,7 +51,11 @@ export default async function handler(req, res) {
     }
     // רשימת גיבויים
     if (req.method === "GET" && req.query && req.query.list) {
-      return res.status(200).json({ backups: (await redis(["LRANGE", user.backupKey, 0, KEEP - 1])) || [] });
+      const dates = (await redis(["LRANGE", user.backupKey, 0, KEEP - 1])) || [];
+      const rawMeta = (await redis(["HGETALL", `${user.backupKey}:meta`])) || [];
+      const meta = {};
+      for (let i = 0; i < rawMeta.length; i += 2) { try { meta[rawMeta[i]] = JSON.parse(rawMeta[i + 1]); } catch (e) {} }
+      return res.status(200).json({ backups: dates, items: dates.map((d) => ({ date: d, ...(meta[d] || {}) })) });
     }
     // גיבוי מסוים לשחזור
     if (req.method === "GET" && req.query && req.query.date) {
