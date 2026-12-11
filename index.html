@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>Macro Tracker</title><link rel="manifest" href="manifest.json?v=2"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap" rel="stylesheet"></noscript><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Macro Tracker"><link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1046/1046857.png"><script src="base-food.js" onload="if(typeof renderPresets==='function'){renderPresets();applyPoolTabUI();}"></script><style>
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><title>Macro Tracker</title><link rel="manifest" href="manifest.json?v=2"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap" rel="stylesheet"></noscript><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Macro Tracker"><link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1046/1046857.png"><script src="base-food.js" onload="if(typeof renderPresets==='function'){renderPresets();applyPoolTabUI();}"></script><style>
   :root {
     --bg-page: #f8f9fa;
     --card-bg: #ffffff;
@@ -206,12 +206,14 @@
   /* Facebook-like Top Tabs */
   .fb-nav-bar {
     position: fixed;
-    top: 56px;
+    bottom: 0;
     left: 0;
     right: 0;
-    height: 52px;
+    height: calc(56px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-sizing: border-box;
     background: #ffffff;
-    border-bottom: 1.5px solid var(--card-border);
+    border-top: 1.5px solid var(--card-border);
     display: flex;
     z-index: 890;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
@@ -232,17 +234,17 @@
     gap: 2px;
   }
   .fb-nav-item, .btn-icon-top, .btn-nav-circle { touch-action: manipulation; }
-  .fb-nav-item .fb-icon { font-size: 1.3rem; line-height: 1; }
+  .fb-nav-item .fb-icon { font-size: 1.35rem; line-height: 1; }
   .fb-nav-item .fb-label { font-size: 0.78rem; font-weight: 800; }
   .fb-nav-item.active { color: var(--accent-primary); }
   
   .fb-nav-indicator {
     position: absolute;
-    bottom: -1.5px;
+    top: -1.5px;
     right: 0%;
     height: 3.5px;
     background: var(--accent-primary);
-    border-radius: 3px 3px 0 0;
+    border-radius: 0 0 3px 3px;
     width: 33.3333%;
     pointer-events: none;
     will-change: transform;
@@ -251,8 +253,8 @@
   /* Slider Container */
   .screens-slider-container {
     position: absolute;
-    top: 108px;
-    bottom: 0;
+    top: 56px;
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px));
     left: 0;
     right: 0;
     overflow-x: auto;
@@ -292,6 +294,18 @@
   }
 
   /* Goals */
+  .pool-help-btn { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); }
+  .info-body { font-size: 0.88rem; line-height: 1.6; color: var(--text-main); text-align: right; overflow-y: auto; }
+  .info-body ol { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .info-body ul { margin: 6px 0 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 4px; }
+  .info-body .info-note { margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); background: #f8fafc; border-radius: 10px; padding: 8px 10px; }
+  .labeled-row { align-items: flex-end; }
+  .labeled-cell { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .labeled-cell label { font-size: 0.78rem; font-weight: 800; color: var(--text-muted); text-align: center; }
+  .labeled-cell input { width: 100%; }
+  /* כל אלמנט לחיץ — לחיץ לכל אורכו, גם באייפון */
+  [onclick] { cursor: pointer; }
+  .category-header > * { pointer-events: none; }
   .goals-card-header {
     display: flex;
     justify-content: center;
@@ -844,8 +858,12 @@
   .gm-bar { width: 100%; height: 4px; border-radius: 4px; background: #eef2f7; overflow: hidden; }
   .gm-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--accent-primary); transition: width 0.3s; }
   .gm-foot { font-size: 0.7rem; color: var(--text-subtle); text-align: center; }
-  .gm-handle { width: 28px; height: 3px; border-radius: 3px; background: var(--card-border); margin: 8px auto 2px; transition: background 0.2s; }
-  .goals-mini.open .gm-handle { background: var(--tint-blue-border); }
+  .gm-toggle { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 8px auto 0; padding: 3px 12px; width: fit-content; border-radius: 999px; background: #f1f5f9; color: var(--text-muted); font-size: 0.72rem; font-weight: 800; }
+  .gm-toggle-chev { font-size: 0.6rem; transition: transform 0.2s; }
+  .goals-mini.open .gm-toggle { background: var(--primary-surface); color: var(--accent-primary); }
+  .goals-mini.open .gm-toggle-chev { transform: rotate(180deg); }
+  .goals-mini.open .gm-toggle-txt { display: none; }
+  .goals-mini.open .gm-toggle::before { content: 'סגור'; }
   .stats-secondary-row.single { grid-template-columns: 1fr; }
   /* כותרת "נשאר להיום" ממורכזת בדיוק: רווח שקוף בצד אחד באותו רוחב של כפתור ה-? */
   .unified-headline { display: flex; align-items: center; justify-content: center; gap: 6px; }
@@ -1349,17 +1367,17 @@
 
 <!-- Facebook-like Top Tabs -->
 <div class="fb-nav-bar">
-  <button class="fb-nav-item" id="fbNavDb" onclick="goToPageIndex(0)">
-    <span class="fb-icon">📚</span>
-    <span class="fb-label">מאגר</span>
+  <button class="fb-nav-item active" id="fbNavHome" onclick="goToPageIndex(PAGE_HOME)">
+    <span class="fb-icon">🏠</span>
+    <span class="fb-label">בית</span>
   </button>
-  <button class="fb-nav-item" id="fbNavAdd" onclick="goToPageIndex(1)">
+  <button class="fb-nav-item" id="fbNavAdd" onclick="goToPageIndex(PAGE_ADD)">
     <span class="fb-icon">🍽️</span>
     <span class="fb-label">הוספה</span>
   </button>
-  <button class="fb-nav-item active" id="fbNavHome" onclick="goToPageIndex(2)">
-    <span class="fb-icon">🏠</span>
-    <span class="fb-label">בית</span>
+  <button class="fb-nav-item" id="fbNavDb" onclick="goToPageIndex(PAGE_DB)">
+    <span class="fb-icon">📚</span>
+    <span class="fb-label">מאגר</span>
   </button>
   <div class="fb-nav-indicator" id="fbNavIndicator"></div>
 </div>
@@ -1367,110 +1385,7 @@
 <!-- Main Native Slider Container -->
 <div class="screens-slider-container" id="sliderContainer">
   
-  <!-- עמוד 0 (ימין): DATABASE -->
-  <div class="screen-tab" id="screenDb">
-    <div class="card" id="poolCard">
-      <div class="pool-tabs">
-        <button class="pool-tab-btn" id="tabMyFood" onclick="handlePoolTabClick('myfood')">⭐ האוכל שלי (0)</button>
-        <button class="pool-tab-btn" id="tabBase" onclick="handlePoolTabClick('base')">⚖️ מאגר בסיס (0)</button>
-      </div>
-
-      <div class="burn-action-wrap" id="myFoodSpecialActions">
-        <button class="btn-tint btn-tint-pair-bottom" onclick="openExerciseBurnModal()">🏃 אימון</button>
-      </div>
-
-      <div id="categoryContainer"></div>
-    </div>
-  </div>
-
-  <!-- עמוד 1 (אמצע): ADD FOOD -->
-  <div class="screen-tab" id="screenAdd">
-    
-    <div class="card">
-      <div class="entry-flat-section" id="entryBox">
-        <div class="entry-flat-title" id="entryTitle">🔍 הזנת מנה מהירה</div>
-        
-        <div class="search-wrapper">
-          <input type="text" id="entryNameInput" placeholder="חפש מנה במאגר או הקלד חדשה..." autocomplete="off" oninput="handleLiveSearch(this.value)">
-          <div class="custom-dropdown-panel" id="searchDropdown"></div>
-        </div>
-
-        <div class="portion-panel" id="portionCalcRow">
-          <div class="portion-dual-inputs">
-            <div class="portion-input-cell" id="unitInputCell">
-              <label id="portionUnitLabel">יחידות / כמות:</label>
-              <input type="number" id="portionUnitsInput" value="1" step="any" oninput="onPortionUnitsChanged()" inputmode="decimal">
-            </div>
-            <div class="portion-input-cell">
-              <label>גרם / מ"ל:</label>
-              <input type="number" id="portionGramsInput" value="100" step="any" oninput="onPortionGramsChanged()" inputmode="decimal">
-            </div>
-          </div>
-        </div>
-
-        <div class="input-row">
-          <input type="number" id="calInput" placeholder="קלוריות" inputmode="numeric" enterkeyhint="next">
-          <input type="number" id="proInput" placeholder="חלבון (ג')" inputmode="numeric" enterkeyhint="next">
-        </div>
-
-        <div class="action-buttons-stack" id="defaultActionBtns">
-          <button class="btn-tint btn-tint-primary" onclick="actionAddMenu()">+ הוסף לתפריט</button>
-          <button type="button" id="btnCancelEntry" class="btn-cancel-compact" onclick="handleCancelEntryClick()">בטל</button>
-        </div>
-
-        <div class="action-buttons-stack" id="logEditActionBtns" style="display:none; margin-top:10px;">
-          <button class="btn-tint btn-tint-primary" onclick="saveLogEdit()">עדכן מנה בהיסטוריה</button>
-          <button class="btn-cancel-compact active-danger" onclick="cancelLogEdit()">בטל עריכה</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- קובייה 2: אפשרויות שמירה למאגר -->
-    <div class="goals-card-wrapper" id="poolSaveCard">
-      <div class="goals-card-header" onclick="togglePoolOptionsDrawer()">
-        <div class="goals-title">
-          <span>📦 אפשרויות שמירה למאגר</span>
-        </div>
-        <span class="goals-chevron" id="poolDrawerChevron">▼</span>
-      </div>
-
-      <div class="goals-body" id="poolOptionsDrawer" onclick="event.stopPropagation()">
-        
-        <div class="segmented-mode-container">
-          <div class="segmented-buttons-row">
-            <button type="button" class="btn-segment-option active" id="btnModePer100g" onclick="selectSegmentMode('per100g')">
-              100 גרם / מ"ל
-            </button>
-            <button type="button" class="btn-segment-option" id="btnModeFixed" onclick="selectSegmentMode('fixed')">
-              מנה קבועה
-            </button>
-            <button type="button" class="btn-segment-option" id="btnModeCustomUnit" onclick="selectSegmentMode('customUnit')">
-              לפי יחידה
-            </button>
-          </div>
-        </div>
-
-        <input type="hidden" id="entryPortionModeSelect" value="per100g">
-
-        <div class="input-row" id="customUnitWeightRow" style="display:none; margin-bottom:12px;">
-          <input type="number" id="customUnitGramsInput" placeholder="משקל ממוצע ליחידה (גרם / מ&quot;ל)">
-        </div>
-
-        <div class="search-wrapper" id="catRow" style="margin-bottom:12px;">
-          <input type="text" id="entryCatInput" placeholder="קטגוריה במאגר" autocomplete="off" oninput="handleCategoryLiveSearch(this.value)" enterkeyhint="done">
-          <div class="custom-dropdown-panel" id="categoryDropdown"></div>
-        </div>
-
-        <div style="display:flex; gap:10px;">
-          <button class="btn-tint btn-tint-pair-top" style="flex:1;" onclick="actionAddPool()">+ שמור למאגר</button>
-          <button class="btn-tint btn-tint-pair-top" style="flex:1;" onclick="actionAddBoth()">+ מאגר + תפריט</button>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- עמוד 2 (שמאל): HOME -->
+  <!-- עמוד 0 (ימין): בית -->
   <div class="screen-tab" id="screenHome">
     <div class="goals-mini" id="goalsMini" onclick="this.classList.toggle('open')">
       <div class="gm-row">
@@ -1479,15 +1394,14 @@
         <div class="gm-cell"><span class="gm-lbl">יעד יומי</span><span class="gm-val" id="goalsTargetSummary">1,800</span><span class="gm-sub" id="goalsTargetPro">140 ג' חלבון</span></div>
       </div>
       <div class="gm-more">
-        <div class="gm-title">ממוצע 7 ימים</div>
+        <div class="gm-title">ממוצע 7 הימים האחרונים</div>
         <div id="weeklyAvgEmpty" class="gm-empty">יופיע אחרי היום הראשון</div>
         <div id="weeklyAvgFull" class="gm-avgs">
           <div class="gm-avg"><span class="gm-avg-lbl">קלוריות</span><b id="weeklyAvgCal">0</b><span class="gm-bar"><i id="weeklyAvgCalBar"></i></span></div>
           <div class="gm-avg"><span class="gm-avg-lbl">חלבון</span><b id="weeklyAvgPro">0</b><span class="gm-bar"><i id="weeklyAvgProBar"></i></span></div>
         </div>
-        <div class="gm-foot" id="programDurationLong"></div>
       </div>
-      <div class="gm-handle"></div>
+      <div class="gm-toggle"><span class="gm-toggle-txt">ממוצע שבועי</span><span class="gm-toggle-chev">▼</span></div>
     </div>
 
     <div class="card">
@@ -1551,6 +1465,110 @@
     </div>
   </div>
 
+  <!-- עמוד 1 (אמצע): הוספה -->
+  <div class="screen-tab" id="screenAdd">
+    
+    <div class="card">
+      <div class="entry-flat-section" id="entryBox">
+        <div class="entry-flat-title" id="entryTitle">🔍 הזנת מנה מהירה</div>
+        
+        <div class="search-wrapper">
+          <input type="text" id="entryNameInput" placeholder="חפש מנה במאגר או הקלד חדשה..." autocomplete="off" oninput="handleLiveSearch(this.value)">
+          <div class="custom-dropdown-panel" id="searchDropdown"></div>
+        </div>
+
+        <div class="portion-panel" id="portionCalcRow">
+          <div class="portion-dual-inputs">
+            <div class="portion-input-cell" id="unitInputCell">
+              <label id="portionUnitLabel">יחידות / כמות:</label>
+              <input type="number" id="portionUnitsInput" value="1" step="any" oninput="onPortionUnitsChanged()" inputmode="decimal">
+            </div>
+            <div class="portion-input-cell">
+              <label>גרם / מ"ל:</label>
+              <input type="number" id="portionGramsInput" value="100" step="any" oninput="onPortionGramsChanged()" inputmode="decimal">
+            </div>
+          </div>
+        </div>
+
+        <div class="input-row labeled-row">
+          <div class="labeled-cell"><label for="calInput">קלוריות</label><input type="number" id="calInput" placeholder="0" inputmode="numeric" enterkeyhint="next"></div>
+          <div class="labeled-cell"><label for="proInput">חלבון (גרם)</label><input type="number" id="proInput" placeholder="0" inputmode="numeric" enterkeyhint="next"></div>
+        </div>
+
+        <div class="action-buttons-stack" id="defaultActionBtns">
+          <button class="btn-tint btn-tint-primary" onclick="actionAddMenu()">+ הוסף לתפריט</button>
+          <button type="button" id="btnCancelEntry" class="btn-cancel-compact" onclick="handleCancelEntryClick()">בטל</button>
+        </div>
+
+        <div class="action-buttons-stack" id="logEditActionBtns" style="display:none; margin-top:10px;">
+          <button class="btn-tint btn-tint-primary" onclick="saveLogEdit()">עדכן מנה בהיסטוריה</button>
+          <button class="btn-cancel-compact active-danger" onclick="cancelLogEdit()">בטל עריכה</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- קובייה 2: אפשרויות שמירה למאגר -->
+    <div class="goals-card-wrapper" id="poolSaveCard">
+      <div class="goals-card-header" onclick="togglePoolOptionsDrawer()">
+        <button type="button" class="btn-spare-help pool-help-btn" onclick="event.stopPropagation(); openInfo('poolHelp')" title="איך שומרים מנה למאגר?">?</button>
+        <div class="goals-title">
+          <span>📦 אפשרויות שמירה למאגר</span>
+        </div>
+        <span class="goals-chevron" id="poolDrawerChevron">▼</span>
+      </div>
+
+      <div class="goals-body" id="poolOptionsDrawer" onclick="event.stopPropagation()">
+        
+        <div class="segmented-mode-container">
+          <div class="segmented-buttons-row">
+            <button type="button" class="btn-segment-option active" id="btnModePer100g" onclick="selectSegmentMode('per100g')">
+              100 גרם / מ"ל
+            </button>
+            <button type="button" class="btn-segment-option" id="btnModeFixed" onclick="selectSegmentMode('fixed')">
+              מנה קבועה
+            </button>
+            <button type="button" class="btn-segment-option" id="btnModeCustomUnit" onclick="selectSegmentMode('customUnit')">
+              לפי יחידה
+            </button>
+          </div>
+        </div>
+
+        <input type="hidden" id="entryPortionModeSelect" value="per100g">
+
+        <div class="input-row" id="customUnitWeightRow" style="display:none; margin-bottom:12px;">
+          <input type="number" id="customUnitGramsInput" placeholder="משקל ממוצע ליחידה (גרם / מ&quot;ל)">
+        </div>
+
+        <div class="search-wrapper" id="catRow" style="margin-bottom:12px;">
+          <input type="text" id="entryCatInput" placeholder="קטגוריה במאגר" autocomplete="off" oninput="handleCategoryLiveSearch(this.value)" enterkeyhint="done">
+          <div class="custom-dropdown-panel" id="categoryDropdown"></div>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button class="btn-tint btn-tint-pair-top" style="flex:1;" onclick="actionAddPool()">+ שמור למאגר</button>
+          <button class="btn-tint btn-tint-pair-top" style="flex:1;" onclick="actionAddBoth()">+ מאגר + תפריט</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- עמוד 2 (שמאל): מאגר -->
+  <div class="screen-tab" id="screenDb">
+    <div class="card" id="poolCard">
+      <div class="pool-tabs">
+        <button class="pool-tab-btn" id="tabMyFood" onclick="handlePoolTabClick('myfood')">⭐ האוכל שלי (0)</button>
+        <button class="pool-tab-btn" id="tabBase" onclick="handlePoolTabClick('base')">⚖️ מאגר בסיס (0)</button>
+      </div>
+
+      <div class="burn-action-wrap" id="myFoodSpecialActions">
+        <button class="btn-tint btn-tint-pair-bottom" onclick="openExerciseBurnModal()">🏃 אימון</button>
+      </div>
+
+      <div id="categoryContainer"></div>
+    </div>
+  </div>
 </div>
 
 <!-- Onboarding: מסך פתיחה למשתמש חדש -->
@@ -1597,6 +1615,31 @@
       <p class="onb-sub" id="onbSummary"></p>
       <p class="onb-sub">טיפ: במסך <b>מאגר</b> יש רשימה של מאכלים נפוצים עם ערכים מוכנים.</p>
       <button class="onb-btn" id="onbFinishBtn" onclick="finishOnboarding()">בוא נתחיל</button>
+    </div>
+  </div>
+</div>
+
+<!-- Popup: help -->
+<div class="modal-overlay" id="poolHelp" onclick="closeInfo(event, 'poolHelp')">
+  <div class="modal-box mini-modal" onclick="event.stopPropagation()">
+    <div class="modal-header-bar">
+      <h3>❓ איך שומרים מנה למאגר?</h3>
+      <button class="modal-close-btn" onclick="closeInfo(null, 'poolHelp')">✕</button>
+    </div>
+    <div class="info-body">
+      <ol>
+        <li>במסך <b>הוספה</b> כותבים <b>שם</b>, <b>קלוריות</b> ו<b>חלבון</b>.</li>
+        <li>פותחים את <b>📦 אפשרויות שמירה למאגר</b> ובוחרים איך לשמור:
+          <ul>
+            <li><b>100 גרם / מ"ל</b> — הערכים ל-100 גרם, כמו בטבלה על האריזה. בפעם הבאה כותבים כמה גרם אכלת, והחישוב אוטומטי.</li>
+            <li><b>מנה קבועה</b> — מנה שתמיד זהה, למשל "השייק שלי". לחיצה אחת מוסיפה אותה.</li>
+            <li><b>לפי יחידה</b> — הערכים ליחידה אחת, ומשקל של יחידה (למשל ביצה ≈ 50 גרם).</li>
+          </ul>
+        </li>
+        <li>כותבים <b>קטגוריה</b> (למשל "ארוחת בוקר") או בוחרים קיימת.</li>
+        <li><b>שמור למאגר</b> — רק שומר. <b>מאגר + תפריט</b> — שומר וגם מוסיף להיום.</li>
+      </ol>
+      <div class="info-note">המנה תופיע במסך <b>מאגר</b> ← <b>⭐ האוכל שלי</b>. לחיצה עליה מוסיפה אותה בפעם הבאה.</div>
     </div>
   </div>
 </div>
@@ -1701,7 +1744,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.17';
+  const APP_VERSION = '1.18';
   /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
   const DAY_START_HOUR = 2;
   function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
@@ -1732,7 +1775,11 @@
   let baseFoodOrder = JSON.parse(localStorage.getItem('cal_baseFoodOrder') || '{}');
 
   let activePortionContext = null;
+  /* מצב פתוח/סגור של קטגוריות במאגר — נשמר במכשיר ונשאר גם אחרי יציאה ועדכון */
   let openCategoriesState = {};
+  try { openCategoriesState = JSON.parse(localStorage.getItem('cal_catOpenState') || '{}') || {}; } catch (e) {}
+  function isCatOpen(key, defaultOpen) { return key in openCategoriesState ? !!openCategoriesState[key] : defaultOpen; }
+  let lastDragEndAt = 0; // לחיצה שמגיעה מיד אחרי גרירה לא פותחת/סוגרת קטגוריה
 
   let historyStack = JSON.parse(localStorage.getItem('cal_historyStack') || '[]');
   let redoStack = [];
@@ -1747,10 +1794,12 @@
   /* === Multi-screen Scroll Controller (1:1 Continuous Tracker) === */
   const slider = document.getElementById('sliderContainer');
   const indicator = document.getElementById('fbNavIndicator');
+  /* סדר המסכים מימין לשמאל: בית · הוספה · מאגר */
+  const PAGE_HOME = 0, PAGE_ADD = 1, PAGE_DB = 2;
   const navItems = [
-    document.getElementById('fbNavDb'),
+    document.getElementById('fbNavHome'),
     document.getElementById('fbNavAdd'),
-    document.getElementById('fbNavHome')
+    document.getElementById('fbNavDb')
   ];
 
   let isProgrammaticScroll = false;
@@ -1769,9 +1818,9 @@
 
   function goToPageIndex(index) {
     const screens = [
-      document.getElementById('screenDb'),
+      document.getElementById('screenHome'),
       document.getElementById('screenAdd'),
-      document.getElementById('screenHome')
+      document.getElementById('screenDb')
     ];
     if (screens[index]) {
       isProgrammaticScroll = true;
@@ -1873,6 +1922,17 @@
     card.classList.add('open');
   }
 
+  function openInfo(id) {
+    document.body.classList.add('modal-open');
+    document.getElementById(id).style.display = 'flex';
+  }
+  function closeInfo(e, id) {
+    if (!e || e.target === document.getElementById(id)) {
+      document.body.classList.remove('modal-open');
+      document.getElementById(id).style.display = 'none';
+    }
+  }
+
   function openSpareInfo() {
     document.body.classList.add('modal-open');
     document.getElementById('spareInfoModal').style.display = 'flex';
@@ -1894,10 +1954,6 @@
     labelEl.textContent = userGoalType === 'cut' ? '🔥 חיטוב' : userGoalType === 'bulk' ? '💪 מסה' : '⚖️ שמירה';
     document.getElementById('programDurationValue').textContent = diffDays.toLocaleString();
 
-    const weeks = Math.floor(diffDays / 7), remDays = diffDays % 7;
-    let long = `${diffDays} ימים בתוכנית`;
-    if (weeks >= 1) long = `${weeks} שבועות` + (remDays ? ` ו-${remDays} ימים` : '') + ' בתוכנית';
-    document.getElementById('programDurationLong').textContent = long;
   }
 
   function applyUserGoalBadge() {
@@ -2151,7 +2207,7 @@
     portionRow.style.display = 'flex';
     updateCancelBtnVisibility();
 
-    goToPageIndex(1);
+    goToPageIndex(PAGE_ADD);
   }
 
   function onPortionUnitsChanged() {
@@ -2623,7 +2679,7 @@
     }
     document.getElementById('onboarding').style.display = 'none';
     document.body.classList.remove('modal-open');
-    goToPageIndex(2);
+    goToPageIndex(PAGE_HOME);
     if (onbDemo) showToast('הדמו הסתיים — שום דבר לא השתנה');
   }
   // משתמש חדש באמת: הענן ענה, ואין לו שום נתונים
@@ -2682,7 +2738,9 @@
   }
 
   function toggleCategoryAccordion(catKey) {
-    openCategoriesState[catKey] = !openCategoriesState[catKey];
+    if (Date.now() - lastDragEndAt < 500) return;
+    openCategoriesState[catKey] = !isCatOpen(catKey, catKey.startsWith('my_'));
+    try { localStorage.setItem('cal_catOpenState', JSON.stringify(openCategoriesState)); } catch (e) {}
     renderPresets();
   }
 
@@ -2702,7 +2760,7 @@
     }
 
     if (presets.length === 0) {
-      container.innerHTML = `<div style="text-align:center; font-size:0.85rem; color:var(--text-muted); padding:16px; line-height:1.5;">עוד אין מנות שמורות.<br>במסך <b>🍽️ הוספה</b> אפשר לשמור מנה קבועה למאגר,<br>או לבחור מנה מוכנה ב<b>⚖️ מאגר בסיס</b>.</div>`;
+      container.innerHTML = `<div style="text-align:center; font-size:0.85rem; color:var(--text-muted); padding:16px; line-height:1.5;">עוד אין מנות שמורות.<br>במסך <b>🍽️ הוספה</b> אפשר לשמור מנה קבועה למאגר,<br>או לבחור מנה מוכנה ב<b>⚖️ מאגר בסיס</b>.<br><button type="button" class="set-link" onclick="openInfo('poolHelp')">❓ איך שומרים מנה?</button></div>`;
       return;
     }
 
@@ -2713,16 +2771,17 @@
       const catPresets = presets.filter(p => (p.cat || 'כללי') === catName);
       if (catPresets.length === 0) return;
 
+      const catKey = 'my_' + catName;
       const block = document.createElement('div');
-      block.className = 'category-block open';
+      block.className = 'category-block' + (isCatOpen(catKey, true) ? ' open' : '');
       block.setAttribute('data-category', catName);
 
       const isDense = catPresets.length > 2;
 
       block.innerHTML = `
-        <div class="category-header" data-cat-idx="${catIdx}">
+        <div class="category-header" data-cat-idx="${catIdx}" onclick="toggleCategoryAccordion('${catKey.replace(/'/g, "\\'")}')">
           <span class="category-title">📂 ${catName} (${catPresets.length})</span>
-          <span style="font-size:0.8rem; color:var(--text-subtle);">⋮⋮</span>
+          <span class="category-chevron">▼</span>
         </div>
         <div class="category-content">
           <div class="preset-list ${isDense ? 'grid-dense' : ''}" data-category="${catName}" id="cat-list-${catIdx}"></div>
@@ -2843,6 +2902,7 @@
       clearTimeout(timer);
       if (isDragging) {
         isDragging = false;
+        lastDragEndAt = Date.now();
         blockEl.classList.remove('category-holding');
         if (dragClone) { dragClone.remove(); dragClone = null; }
         if (placeholder && placeholder.parentNode) {
@@ -2959,6 +3019,7 @@
       rowEl.classList.remove('holding-active');
       if (isDragging) {
         isDragging = false;
+        lastDragEndAt = Date.now();
         if (dragClone) { dragClone.remove(); dragClone = null; }
         if (placeholder && placeholder.parentNode) {
           const targetList = placeholder.parentNode;
@@ -3017,7 +3078,7 @@
 
     if (mode === 'per100g' || mode === 'customUnit') {
       selectCustomPreset(p);
-      goToPageIndex(1);
+      goToPageIndex(PAGE_ADD);
       showToast('הזן כמות או משקל');
     } else {
       addPresetEntry(idx);
@@ -3053,7 +3114,7 @@
       });
 
       const catKey = 'base_' + catName;
-      const isOpen = !!openCategoriesState[catKey];
+      const isOpen = isCatOpen(catKey, false);
       const isDense = catItems.length > 2;
 
       const block = document.createElement('div');
@@ -3061,9 +3122,9 @@
       block.setAttribute('data-base-category', catName);
 
       block.innerHTML = `
-        <div class="category-header" data-base-cat-idx="${catIdx}">
-          <span class="category-title" onclick="toggleCategoryAccordion('${catKey}')">📂 ${catName} (${catItems.length})</span>
-          <span class="category-chevron" onclick="toggleCategoryAccordion('${catKey}')">${isOpen ? '▲' : '▼'}</span>
+        <div class="category-header" data-base-cat-idx="${catIdx}" onclick="toggleCategoryAccordion('${catKey}')">
+          <span class="category-title">📂 ${catName} (${catItems.length})</span>
+          <span class="category-chevron">▼</span>
         </div>
         <div class="category-content">
           <div class="base-food-list ${isDense ? 'grid-dense' : ''}" data-base-category="${catName}"></div>
@@ -3168,6 +3229,7 @@
       clearTimeout(timer);
       if (isDragging) {
         isDragging = false;
+        lastDragEndAt = Date.now();
         blockEl.classList.remove('category-holding');
         if (dragClone) { dragClone.remove(); dragClone = null; }
         if (placeholder && placeholder.parentNode) {
@@ -3282,6 +3344,7 @@
       wrapEl.classList.remove('holding-active');
       if (isDragging) {
         isDragging = false;
+        lastDragEndAt = Date.now();
         if (dragClone) { dragClone.remove(); dragClone = null; }
         if (placeholder && placeholder.parentNode) {
           const targetList = placeholder.parentNode;
@@ -3549,7 +3612,7 @@
     const t = getDayTotals(todayStr);
     document.getElementById('todayMenuSum').textContent = items.length ? `${t.eaten.toLocaleString()} קל' · ${t.pro} ג' חלבון` : '';
     if (items.length === 0) {
-      list.innerHTML = '<div class="today-menu-empty">עוד לא נוסף אוכל היום.<br>מוסיפים במסך <b>🍽️ הוספה</b> למעלה.</div>';
+      list.innerHTML = '<div class="today-menu-empty">עוד לא נוסף אוכל היום.<br>מוסיפים במסך <b>🍽️ הוספה</b> למטה.</div>';
       return;
     }
     items.forEach(item => list.appendChild(buildLogRow(item)));
@@ -3697,6 +3760,7 @@
       rowEl.classList.remove('holding-active');
       if (isDragging) {
         isDragging = false;
+        lastDragEndAt = Date.now();
         if (dragClone) { dragClone.remove(); dragClone = null; }
         if (placeholder && placeholder.parentNode) {
           placeholder.parentNode.insertBefore(rowEl, placeholder);
@@ -3797,7 +3861,7 @@
     document.getElementById('defaultActionBtns').style.display = 'none';
     document.getElementById('logEditActionBtns').style.display = 'flex';
     
-    goToPageIndex(1);
+    goToPageIndex(PAGE_ADD);
     entryNameInput.focus();
     updateCancelBtnVisibility();
   }
@@ -3833,7 +3897,7 @@
     cancelLogEdit();
     renderLogs();
     updateDisplay();
-    goToPageIndex(2);
+    goToPageIndex(PAGE_HOME);
   }
 
   function cancelLogEdit() {
@@ -3885,7 +3949,7 @@
     selectSegmentMode('fixed');
 
     openPoolOptionsDrawer();
-    goToPageIndex(1);
+    goToPageIndex(PAGE_ADD);
 
     setTimeout(() => {
       entryCatInput.focus();
@@ -3972,7 +4036,7 @@
     renderPresets();
     saveData();
     showToast('נשמר במאגר!');
-    goToPageIndex(0);
+    goToPageIndex(PAGE_DB);
   }
 
   function actionAddBoth() {
@@ -4039,7 +4103,7 @@
     }
     openPoolOptionsDrawer();
 
-    goToPageIndex(1);
+    goToPageIndex(PAGE_ADD);
     entryNameInput.focus();
     updateCancelBtnVisibility();
   }
@@ -4494,13 +4558,13 @@ ${code}
   }
 
   // פתיחה קבועה במסך HOME — מיד, לפני הציור הראשון (בלי הבהוב של מסך המאגר)
-  goToPageIndex(2);
+  goToPageIndex(PAGE_HOME);
 
   renderLogs();
   applyPoolTabUI();
   renderPresets();
   updateDisplay();
-  setTimeout(() => { goToPageIndex(2); }, 50);
+  setTimeout(() => { goToPageIndex(PAGE_HOME); }, 50);
 
   // סנכרון ענן ברקע (עד 5 שניות) — מחליף נתונים רק אם בענן יש גרסה חדשה יותר.
   // ניקוי שבועי + בדיקת יום חדש רצים אחריו בכל מקרה, גם בלי אינטרנט.
