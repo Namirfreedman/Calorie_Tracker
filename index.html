@@ -1091,15 +1091,15 @@
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
-    background: linear-gradient(135deg, #fff7e0 0%, #ffefc7 100%);
-    border-bottom: 1px solid #fde4a1;
+    background: linear-gradient(135deg, #eef2ff 0%, #f3edff 100%);
+    border-bottom: 1px solid #e0dcfb;
   }
   .category-header:active { filter: brightness(0.97); }
-  .category-block { border-color: #fbe3a6 !important; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.10) !important; }
+  .category-block { border-color: #e0dcfb !important; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.10) !important; }
   .category-block:not(.open) .category-header { border-bottom-color: transparent; }
-  .category-header .category-title { color: #7a4a00; }
-  .category-header .cat-count { background: rgba(255,255,255,0.75); color: #a16207; }
-  .category-header .category-chevron { color: #b45309; }
+  .category-header .category-title { color: #3730a3; }
+  .category-header .cat-count { background: rgba(255,255,255,0.8); color: #6d28d9; }
+  .category-header .category-chevron { color: #7c3aed; }
   .category-title { font-size: 0.95rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
   .category-chevron { font-size: 0.8rem; color: var(--text-muted); transition: transform 0.2s; }
   .category-block.open .category-chevron { transform: rotate(180deg); }
@@ -1885,7 +1885,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.22';
+  const APP_VERSION = '1.23';
   /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
   const DAY_START_HOUR = 2;
   function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
@@ -4585,30 +4585,35 @@ ${location.origin}
       body.className = 'admin-user-body';
       if (u.code) {
         const msg = buildInviteMessage(u.code);
-        const step1 = document.createElement('div'); step1.className = 'set-label'; step1.textContent = 'הודעה 1 — הוראות';
-        const box = document.createElement('div'); box.className = 'invite-msg'; box.textContent = msg;
-        const share1 = document.createElement('button');
-        share1.className = 'set-btn';
-        share1.textContent = navigator.share ? '📤 שלח הוראות' : '📋 העתק הוראות';
-        share1.onclick = () => shareOrCopy(msg, 'ההוראות הועתקו');
+        const label = (t) => { const el = document.createElement('div'); el.className = 'set-label'; el.textContent = t; return el; };
+        const copyBtn = (text, done) => { const b = document.createElement('button'); b.className = 'set-btn set-btn-cancel'; b.textContent = '📋 העתק'; b.onclick = () => copyText(text, done); return b; };
 
-        const step2 = document.createElement('div'); step2.className = 'set-label'; step2.textContent = 'הודעה 2 — הקוד בלבד';
+        const box = document.createElement('div'); box.className = 'invite-msg'; box.textContent = msg;
         const codeBox = document.createElement('div'); codeBox.className = 'invite-code'; codeBox.textContent = u.code;
         codeBox.onclick = () => copyText(u.code, 'הקוד הועתק');
-        const row = document.createElement('div'); row.className = 'set-row';
-        const share2 = document.createElement('button');
-        share2.className = 'set-btn set-btn-save';
-        share2.textContent = navigator.share ? '📤 שלח קוד' : '📋 העתק קוד';
-        share2.onclick = () => shareOrCopy(u.code, 'הקוד הועתק');
-        row.appendChild(share2);
+
+        [label('הודעה 1 — הוראות'), box, copyBtn(msg, 'ההוראות הועתקו'),
+         label('הודעה 2 — הקוד'), codeBox, copyBtn(u.code, 'הקוד הועתק')].forEach(el => body.appendChild(el));
+
+        // שליחה בשתי לחיצות: אי אפשר לשלוח 2 הודעות נפרדות בשיתוף אחד
         if (navigator.share) {
-          const copy2 = document.createElement('button');
-          copy2.className = 'set-btn set-btn-cancel';
-          copy2.textContent = '📋 העתק';
-          copy2.onclick = () => copyText(u.code, 'הקוד הועתק');
-          row.appendChild(copy2);
+          const send = document.createElement('button');
+          send.className = 'set-btn set-btn-save';
+          let step = 1; // 1 = הוראות, 2 = קוד, 3 = נשלח
+          const setLabel = () => {
+            send.textContent = step === 1 ? '📤 שליחה 1/2 — הוראות' : step === 2 ? '📤 שליחה 2/2 — הקוד' : '✓ נשלח · לחץ לשליחה מחדש';
+          };
+          setLabel();
+          send.onclick = async () => {
+            if (step === 3) step = 1;
+            try {
+              await navigator.share({ text: step === 1 ? msg : u.code });
+              step++;
+            } catch (e) { /* בוטל — נשארים באותו שלב */ }
+            setLabel();
+          };
+          body.appendChild(send);
         }
-        [step1, box, share1, step2, codeBox, row].forEach(el => body.appendChild(el));
       } else {
         const h = document.createElement('div'); h.className = 'set-hint';
         h.textContent = 'הקוד של המשתמש הזה לא נשמר. לחץ "קוד חדש" כדי ליצור קוד שיישמר כאן.';
