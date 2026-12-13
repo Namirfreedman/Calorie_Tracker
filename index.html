@@ -1885,7 +1885,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.23';
+  const APP_VERSION = '1.24';
   /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
   const DAY_START_HOUR = 2;
   function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
@@ -4509,16 +4509,31 @@
   }
 
   /* === ניהול משתמשים (מופיע רק אצל המנהל) === */
-  let adminChecked = false;
-  async function checkAdminAccess() {
-    if (adminChecked) return;
-    try {
-      const res = await fetch('/api/users', { cache: 'no-store', headers: apiHeaders() });
-      if (res.status !== 200) return;
-      adminChecked = true;
-      document.getElementById('setSec_users').style.display = '';
-      renderAdminUsers((await res.json()).users || []);
-    } catch (e) {}
+  // הסעיף מופיע מיד אם המכשיר כבר זוהה כמנהל; הבדיקה מול השרת רצה ברקע כבר בפתיחת האפליקציה
+  let adminChecked = false, adminCheckPromise = null;
+  function setAdminVisible(on) {
+    document.getElementById('setSec_users').style.display = on ? '' : 'none';
+  }
+  try { if (localStorage.getItem('cal_isAdmin') === '1') setAdminVisible(true); } catch (e) {}
+  function checkAdminAccess() {
+    if (adminChecked) return Promise.resolve();
+    if (adminCheckPromise) return adminCheckPromise;
+    adminCheckPromise = (async () => {
+      try {
+        const res = await fetch('/api/users', { cache: 'no-store', headers: apiHeaders() });
+        if (res.status === 200) {
+          adminChecked = true;
+          localStorage.setItem('cal_isAdmin', '1');
+          setAdminVisible(true);
+          renderAdminUsers((await res.json()).users || []);
+        } else if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem('cal_isAdmin');
+          setAdminVisible(false);
+        }
+      } catch (e) { /* בלי אינטרנט — משאירים את המצב הקודם */ }
+      adminCheckPromise = null;
+    })();
+    return adminCheckPromise;
   }
 
   async function adminCall(body) {
@@ -4592,28 +4607,18 @@ ${location.origin}
         const codeBox = document.createElement('div'); codeBox.className = 'invite-code'; codeBox.textContent = u.code;
         codeBox.onclick = () => copyText(u.code, 'הקוד הועתק');
 
-        [label('הודעה 1 — הוראות'), box, copyBtn(msg, 'ההוראות הועתקו'),
-         label('הודעה 2 — הקוד'), codeBox, copyBtn(u.code, 'הקוד הועתק')].forEach(el => body.appendChild(el));
-
-        // שליחה בשתי לחיצות: אי אפשר לשלוח 2 הודעות נפרדות בשיתוף אחד
+        const row1 = document.createElement('div'); row1.className = 'set-row';
         if (navigator.share) {
-          const send = document.createElement('button');
-          send.className = 'set-btn set-btn-save';
-          let step = 1; // 1 = הוראות, 2 = קוד, 3 = נשלח
-          const setLabel = () => {
-            send.textContent = step === 1 ? '📤 שליחה 1/2 — הוראות' : step === 2 ? '📤 שליחה 2/2 — הקוד' : '✓ נשלח · לחץ לשליחה מחדש';
-          };
-          setLabel();
-          send.onclick = async () => {
-            if (step === 3) step = 1;
-            try {
-              await navigator.share({ text: step === 1 ? msg : u.code });
-              step++;
-            } catch (e) { /* בוטל — נשארים באותו שלב */ }
-            setLabel();
-          };
-          body.appendChild(send);
+          const share = document.createElement('button');
+          share.className = 'set-btn set-btn-save';
+          share.textContent = '📤 שתף';
+          share.onclick = () => shareOrCopy(msg, 'ההוראות הועתקו');
+          row1.appendChild(share);
         }
+        row1.appendChild(copyBtn(msg, 'ההוראות הועתקו'));
+
+        [label('הודעה 1 — הוראות'), box, row1,
+         label('הודעה 2 — הקוד'), codeBox, copyBtn(u.code, 'הקוד הועתק')].forEach(el => body.appendChild(el));
       } else {
         const h = document.createElement('div'); h.className = 'set-hint';
         h.textContent = 'הקוד של המשתמש הזה לא נשמר. לחץ "קוד חדש" כדי ליצור קוד שיישמר כאן.';
@@ -4863,7 +4868,7 @@ ${location.origin}
       updateDisplay();
     });
   }
-  runCloudStartupSync().then(ensureDailyBackup);
+  runCloudStartupSync().then(() => { ensureDailyBackup(); checkAdminAccess(); });
 
   // אייפון: אם העמוד כולו זז (למשל אחרי סגירת מקלדת) — מחזירים אותו למקום כדי שהלחיצות למעלה יעבדו
   function pinPageToTop() {
