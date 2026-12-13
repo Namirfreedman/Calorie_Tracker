@@ -6,6 +6,7 @@ import { timingSafeEqual, createHash, randomBytes } from "crypto";
 //  משתמשים שהמנהל יצר מהאפליקציה → שמורים במסד הנתונים (רק "טביעת אצבע" של הקוד, לא הקוד עצמו)
 // אם APP_SECRET לא מוגדר בכלל — גישה פתוחה למשתמש הראשי (כמו בהתחלה).
 
+export const ACTIVITY_KEY = "app_activity"; // hash: user id -> last time the app was opened (ms)
 export const USERS_KEY = "app_users"; // hash: sha256(code) -> {id, name, created, blocked}
 
 export async function redis(cmd) {

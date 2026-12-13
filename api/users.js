@@ -1,4 +1,4 @@
-import { resolveUser, dbUsers, migrateEnvUsers, redis, USERS_KEY, REMOVED_KEY, hashCode, newCode } from "./_users.js";
+import { resolveUser, dbUsers, migrateEnvUsers, redis, USERS_KEY, REMOVED_KEY, ACTIVITY_KEY, hashCode, newCode } from "./_users.js";
 import { randomBytes } from "crypto";
 
 // ניהול משתמשים — רק למשתמש הראשי (המנהל)
@@ -13,11 +13,16 @@ export default async function handler(req, res) {
     if (!me.isAdmin || !process.env.APP_SECRET) return res.status(403).json({ error: "Admin only" });
 
     await migrateEnvUsers();
-    const list = async () => ({
-      users: (await dbUsers())
-        .map(({ id, name, code, created, blocked }) => ({ id, name, code: code || null, created, blocked: !!blocked }))
-        .sort((a, b) => (a.created || 0) - (b.created || 0)),
-    });
+    const list = async () => {
+      const raw = (await redis(["HGETALL", ACTIVITY_KEY])) || [];
+      const seen = {};
+      for (let i = 0; i < raw.length; i += 2) seen[raw[i]] = Number(raw[i + 1]) || null;
+      return {
+        users: (await dbUsers())
+          .map(({ id, name, code, created, blocked }) => ({ id, name, code: code || null, created, blocked: !!blocked, lastSeen: seen[id] || null }))
+          .sort((a, b) => (a.created || 0) - (b.created || 0)),
+      };
+    };
 
     if (req.method === "GET") return res.status(200).json(await list());
     if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
@@ -36,6 +41,21 @@ export default async function handler(req, res) {
     const u = (await dbUsers()).find((x) => x.id === id);
     if (!u) return res.status(404).json({ error: "User not found" });
     const { hash, ...rec } = u;
+
+    if (action === "stats") {
+      // רק אם הוא משתמש — לא מה אכל: ימים פעילים ומספר רשומות ב-7 הימים האחרונים
+      let data = await redis(["GET", `user_health_data:${rec.id}`]);
+      if (typeof data === "string") { try { data = JSON.parse(data); } catch (e) { data = null; } }
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(Date.now() - i * 86400000);
+        days.push(d.toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" }));
+      }
+      const items = ((data && (data.archiveLogs || data.logs)) || []).filter((l) => days.includes(l.date) && l.type !== "workout" && !(l.name || "").includes("קיזוז אימון"));
+      const activeDays = new Set(items.map((l) => l.date)).size;
+      const lastSeen = Number(await redis(["HGET", ACTIVITY_KEY, rec.id])) || null;
+      return res.status(200).json({ stats: { activeDays, entries: items.length, lastSeen } });
+    }
 
     if (action === "rename") {
       if (!cleanName) return res.status(400).json({ error: "Missing name" });
@@ -59,6 +79,7 @@ export default async function handler(req, res) {
       await redis(["DEL", backupKey]);
       await redis(["DEL", `${backupKey}:meta`]);
       await redis(["HDEL", USERS_KEY, hash]);
+      await redis(["HDEL", ACTIVITY_KEY, rec.id]);
       await redis(["SADD", REMOVED_KEY, rec.id]);
     } else {
       return res.status(400).json({ error: "Unknown action" });

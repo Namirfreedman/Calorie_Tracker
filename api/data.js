@@ -1,4 +1,4 @@
-import { resolveUser } from "./_users.js";
+import { resolveUser, redis, ACTIVITY_KEY } from "./_users.js";
 
 export default async function handler(req, res) {
   const url = process.env.KV_REST_API_URL;
@@ -31,9 +31,10 @@ export default async function handler(req, res) {
     }
   }
 
-  // משיכת נתונים מהענן
+  // משיכת נתונים מהענן (= פתיחת האפליקציה) — רושמים מתי המשתמש נכנס לאחרונה
   if (req.method === "GET") {
     try {
+      if (!user.isAdmin) await redis(["HSET", ACTIVITY_KEY, user.name, String(Date.now())]).catch(() => {});
       const resp = await fetch(`${url}/get/${encodeURIComponent(user.dataKey)}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
