@@ -334,7 +334,8 @@
   @keyframes rowNew { 0% { background: var(--tint-green-bg); transform: translateX(8px); } 25% { transform: translateX(0); } 100% { background: transparent; } }
   #backupModal, #claudeModal { z-index: 2600; }
   .claude-steps { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 10px; }
-  .claude-steps .invite-code { margin: 6px 0; font-size: 0.68rem; } /* נפתח מעל חלון ההגדרות */
+  .claude-steps .invite-code { margin: 6px 0; font-size: 0.68rem; }
+  .claude-intro { text-align: center; font-size: 0.95rem; line-height: 1.5; background: linear-gradient(135deg, #eef2ff, #f3edff); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; } /* נפתח מעל חלון ההגדרות */
   .backup-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
   .backup-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--card-border); background: #fff; cursor: pointer; text-align: right; touch-action: manipulation; }
   .backup-item:active { background: var(--primary-surface); border-color: var(--tint-blue-border); }
@@ -1764,25 +1765,25 @@
   </div>
 </div>
 
-<!-- Popup: connect Claude -->
-<div class="modal-overlay" id="claudeModal" onclick="closeInfo(event, 'claudeModal')">
+<!-- Popup: what's new — Claude connection (one time) -->
+<div class="modal-overlay" id="claudeModal" onclick="closeClaudeIntro(event)">
   <div class="modal-box mini-modal" onclick="event.stopPropagation()">
     <div class="modal-header-bar">
-      <h3>🤖 חיבור Claude</h3>
-      <button class="modal-close-btn" onclick="closeInfo(null, 'claudeModal')">✕</button>
+      <h3>חדש: חיבור ל-Claude 🤖</h3>
+      <button class="modal-close-btn" onclick="closeClaudeIntro()">✕</button>
     </div>
     <div class="info-body">
-      <div class="set-hint" style="text-align:center; margin-bottom:10px;">אחרי החיבור אפשר לכתוב ל-Claude "אכלתי..." והוא יוסיף לתפריט של היום</div>
+      <div class="claude-intro">כותבים ל-Claude <b>"אכלתי..."</b> והוא מוסיף לתפריט של היום לבד</div>
       <ol class="claude-steps">
-        <li>מעתיקים את הכתובת:
-          <div class="invite-code" id="claudeUrl" onclick="copyText(this.textContent, 'הכתובת הועתקה')">...</div>
-          <button class="set-btn set-btn-save" onclick="copyText(document.getElementById('claudeUrl').textContent, 'הכתובת הועתקה')">📋 העתק כתובת</button>
+        <li>מעתיקים את הכתובת האישית שלך:
+          <div class="invite-code claude-url" onclick="copyText(this.textContent, 'הכתובת הועתקה')">...</div>
+          <button class="set-btn set-btn-save" onclick="copyClaudeUrl()">📋 העתק כתובת</button>
         </li>
-        <li>נכנסים לאתר <b><bdi>claude.ai</bdi></b>, ושם להגדרות. בוחרים <b><bdi>Connectors</bdi></b>, ואז <b><bdi>Add custom connector</bdi></b>.</li>
-        <li>בשם כותבים <b><bdi>Macro Tracker</bdi></b>, מדביקים את הכתובת, ולוחצים <b><bdi>Add</bdi></b>.</li>
-        <li>בשיחה חדשה כותבים מה אכלתם</li>
+        <li>באפליקציית Claude, בתוך שיחה, לוחצים למטה על <b><bdi>Connectors</bdi></b></li>
+        <li>מוסיפים מחבר חדש ומדביקים את הכתובת</li>
+        <li>משנים את השם ל-<b><bdi>Macro Tracker</bdi></b> ושומרים</li>
       </ol>
-      <div class="info-note">הכתובת אישית — לא לשתף. היא מאפשרת רק להוסיף אוכל ולראות כמה נשאר.</div>
+      <button class="set-btn" style="margin-top:12px;" onclick="closeClaudeIntro()">אחר כך — זה נמצא גם בהגדרות</button>
     </div>
   </div>
 </div>
@@ -1888,16 +1889,38 @@
         </div>
       </div>
 
+      <div class="set-section" id="setSec_claude" style="display:none;">
+        <button type="button" class="set-head" onclick="toggleSettingAccordion('claude')">
+          <span class="set-num">3</span>
+          <span class="set-title">חיבור Claude</span>
+          <span class="set-chev">▼</span>
+        </button>
+        <div class="set-body">
+          <div class="set-hint">כותבים ל-Claude מה אכלתם, והוא מוסיף לתפריט של היום.</div>
+          <ol class="claude-steps">
+        <li>מעתיקים את הכתובת האישית שלך:
+          <div class="invite-code claude-url" onclick="copyText(this.textContent, 'הכתובת הועתקה')">...</div>
+          <button class="set-btn set-btn-save" onclick="copyClaudeUrl()">📋 העתק כתובת</button>
+        </li>
+        <li>באפליקציית Claude, בתוך שיחה, לוחצים למטה על <b><bdi>Connectors</bdi></b></li>
+        <li>מוסיפים מחבר חדש ומדביקים את הכתובת</li>
+        <li>משנים את השם ל-<b><bdi>Macro Tracker</bdi></b> ושומרים</li>
+      </ol>
+          <div class="set-hint">הכתובת אישית, לא לשתף.</div>
+        </div>
+      </div>
+
       <div class="set-section" id="setSec_users" style="display:none;">
         <button type="button" class="set-head" onclick="toggleSettingAccordion('users')">
-          <span class="set-num">3</span>
+          <span class="set-num">4</span>
           <span class="set-title">ניהול</span>
           <span class="set-chev">▼</span>
         </button>
         <div class="set-body">
           <div class="set-hint">רק אתה רואה את הסעיף הזה.</div>
           <button class="set-btn" onclick="startOnboarding(true)">▶️ הצגת מסך הפתיחה (דמו)</button>
-          <button class="set-btn" onclick="openClaudeConnect()">🤖 חיבור Claude (ניסיון — רק אצלך)</button>
+          <button class="set-btn" onclick="openClaudeIntro(true)">▶️ הודעת העדכון של Claude (דמו)</button>
+          <button class="set-btn" id="btnClaudePublic" onclick="toggleClaudePublic()">🚀 שחרר חיבור Claude לכולם</button>
           <div class="set-label" style="margin-top:6px;">👥 משתמשים — לחץ על שם כדי לראות את הקוד שלו</div>
           <div class="set-row">
             <input type="text" id="newUserName" class="set-input" placeholder="שם">
@@ -1917,7 +1940,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.26';
+  const APP_VERSION = '1.27';
   /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
   const DAY_START_HOUR = 2;
   function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
@@ -2953,6 +2976,7 @@
       userGoalType = onbGoal;
       programStartDate = getTodayString();
       localStorage.setItem('cal_onboarded', '1');
+      localStorage.setItem('cal_seenClaudeIntro', '1'); // משתמש חדש רואה את זה בהגדרות
       resetGoalInputs();
       syncDateInputsFromStorage();
       applyUserGoalBadge();
@@ -4682,9 +4706,54 @@ ${location.origin}
     const hex = Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
     return `${location.origin}/api/mcp?key=${hex}`;
   }
-  async function openClaudeConnect() {
-    document.getElementById('claudeUrl').textContent = await claudeConnectUrl();
+  async function fillClaudeUrls() {
+    const url = await claudeConnectUrl();
+    document.querySelectorAll('.claude-url').forEach(el => { el.textContent = url; });
+    return url;
+  }
+  async function copyClaudeUrl() { copyText(await fillClaudeUrls(), 'הכתובת הועתקה'); }
+
+  // הודעת "מה חדש" — פעם אחת למשתמשים קיימים; בדמו לא מסמנים שנראתה
+  let claudeIntroDemo = false;
+  async function openClaudeIntro(demo = false) {
+    claudeIntroDemo = demo;
+    if (demo) closeSettingsModal();
+    await fillClaudeUrls();
     openInfo('claudeModal');
+  }
+  function closeClaudeIntro(e) {
+    if (e && e.target !== document.getElementById('claudeModal')) return;
+    closeInfo(null, 'claudeModal');
+    if (!claudeIntroDemo) localStorage.setItem('cal_seenClaudeIntro', '1');
+  }
+
+  // האם חיבור Claude פתוח למשתמש הזה (מנהל תמיד; אחרים — אחרי "שחרר לכולם")
+  let claudePublic = false;
+  function applyClaudeAvailability(enabled, isPublic) {
+    claudePublic = !!isPublic;
+    try { localStorage.setItem('cal_claudeEnabled', enabled ? '1' : '0'); } catch (e) {}
+    document.getElementById('setSec_claude').style.display = enabled ? '' : 'none';
+    const btn = document.getElementById('btnClaudePublic');
+    if (btn) btn.textContent = claudePublic ? '⏸ עצור את חיבור Claude לשאר המשתמשים' : '🚀 שחרר חיבור Claude לכולם';
+    if (enabled) fillClaudeUrls();
+    // קפיצה חד-פעמית: רק למשתמש קיים (לא בזמן מסך פתיחה), ורק כשזה פתוח לכולם
+    const onbOpen = document.getElementById('onboarding').style.display === 'flex';
+    const introOpen = document.getElementById('claudeModal').style.display === 'flex';
+    if (enabled && claudePublic && !introOpen && !localStorage.getItem('cal_seenClaudeIntro') && !onbOpen && lastModified > 0) {
+      openClaudeIntro(false);
+    }
+  }
+  try { if (localStorage.getItem('cal_claudeEnabled') === '1') document.getElementById('setSec_claude').style.display = ''; } catch (e) {}
+
+  async function toggleClaudePublic() {
+    const turnOn = !claudePublic;
+    if (!confirm(turnOn ? 'לשחרר את חיבור Claude לכל המשתמשים?\nכל משתמש קיים יראה פעם אחת את הודעת העדכון.' : 'לעצור את חיבור Claude לשאר המשתמשים?')) return;
+    try {
+      const r = await adminCall({ action: 'claude_public', on: turnOn });
+      applyClaudeAvailability(true, r.claudePublic);
+      localStorage.setItem('cal_seenClaudeIntro', '1'); // לך אין צורך בקפיצה
+      showToast(r.claudePublic ? 'שוחרר לכולם 🚀' : 'נעצר');
+    } catch (e) { alert('הפעולה נכשלה'); }
   }
 
   function lastSeenText(ts) {
@@ -4954,7 +5023,9 @@ ${location.origin}
     try {
       const res = await fetch('/api/inbox', { cache: 'no-store', headers: apiHeaders() });
       if (!res.ok) return;
-      const items = (await res.json()).items || [];
+      const j = await res.json();
+      applyClaudeAvailability(!!j.claudeEnabled, !!j.claudePublic);
+      const items = j.items || [];
       if (!items.length) return;
       const known = new Set(logs.map(l => l.id).concat(archiveLogs.map(l => l.id)));
       const fresh = items.filter(it => it && it.id && !known.has(it.id));

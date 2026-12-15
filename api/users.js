@@ -1,4 +1,4 @@
-import { resolveUser, dbUsers, migrateEnvUsers, redis, USERS_KEY, REMOVED_KEY, ACTIVITY_KEY, hashCode, newCode } from "./_users.js";
+import { resolveUser, dbUsers, migrateEnvUsers, redis, USERS_KEY, REMOVED_KEY, ACTIVITY_KEY, MCP_PUBLIC_KEY, hashCode, newCode } from "./_users.js";
 import { randomBytes } from "crypto";
 
 // ניהול משתמשים — רק למשתמש הראשי (המנהל)
@@ -29,6 +29,13 @@ export default async function handler(req, res) {
 
     const { action, id, name } = req.body || {};
     const cleanName = String(name || "").trim().slice(0, 40);
+
+    if (action === "claude_public") {
+      // שחרור / עצירה של חיבור Claude לכל המשתמשים
+      if (req.body.on) await redis(["SET", MCP_PUBLIC_KEY, "1"]);
+      else await redis(["DEL", MCP_PUBLIC_KEY]);
+      return res.status(200).json({ claudePublic: !!req.body.on });
+    }
 
     if (action === "create") {
       if (!cleanName) return res.status(400).json({ error: "Missing name" });
