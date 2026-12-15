@@ -92,3 +92,18 @@ export async function migrateEnvUsers() {
     await redis(["HSET", USERS_KEY, hashCode(code), JSON.stringify(rec)]);
   }
 }
+
+// === חיבור Claude (MCP) ===
+// מפתח נפרד לחיבור: נגזר מהקוד של המשתמש, אבל לא חושף אותו. מאפשר רק להוסיף אוכל ולקרוא סיכום.
+export const mcpToken = (code) => createHash("sha256").update("mcp:" + code).digest("hex").slice(0, 40);
+export const MCP_PUBLIC_KEY = "mcp_public"; // "1" = פתוח לכל המשתמשים; אחרת רק למנהל
+export const inboxKey = (u) => `claude_inbox:${u.name}`;
+
+export async function resolveMcpToken(token) {
+  if (typeof token !== "string" || token.length < 20) return null;
+  if (process.env.APP_SECRET && same(token, mcpToken(process.env.APP_SECRET))) return userFor(null);
+  for (const u of await dbUsers()) {
+    if (u.code && !u.blocked && same(token, mcpToken(u.code))) return userFor(u.id);
+  }
+  return null;
+}

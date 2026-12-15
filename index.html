@@ -332,7 +332,9 @@
   @keyframes checkPop { 0% { transform: scale(0.3); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
   .log-item-row.row-new { animation: rowNew 1.4s ease; }
   @keyframes rowNew { 0% { background: var(--tint-green-bg); transform: translateX(8px); } 25% { transform: translateX(0); } 100% { background: transparent; } }
-  #backupModal { z-index: 2600; } /* נפתח מעל חלון ההגדרות */
+  #backupModal, #claudeModal { z-index: 2600; }
+  .claude-steps { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .claude-steps .invite-code { margin: 6px 0; font-size: 0.68rem; } /* נפתח מעל חלון ההגדרות */
   .backup-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
   .backup-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--card-border); background: #fff; cursor: pointer; text-align: right; touch-action: manipulation; }
   .backup-item:active { background: var(--primary-surface); border-color: var(--tint-blue-border); }
@@ -1762,6 +1764,29 @@
   </div>
 </div>
 
+<!-- Popup: connect Claude -->
+<div class="modal-overlay" id="claudeModal" onclick="closeInfo(event, 'claudeModal')">
+  <div class="modal-box mini-modal" onclick="event.stopPropagation()">
+    <div class="modal-header-bar">
+      <h3>🤖 חיבור Claude</h3>
+      <button class="modal-close-btn" onclick="closeInfo(null, 'claudeModal')">✕</button>
+    </div>
+    <div class="info-body">
+      <div class="set-hint" style="text-align:center; margin-bottom:10px;">אחרי החיבור אפשר לכתוב ל-Claude "אכלתי..." והוא יוסיף לתפריט של היום</div>
+      <ol class="claude-steps">
+        <li>מעתיקים את הכתובת:
+          <div class="invite-code" id="claudeUrl" onclick="copyText(this.textContent, 'הכתובת הועתקה')">...</div>
+          <button class="set-btn set-btn-save" onclick="copyText(document.getElementById('claudeUrl').textContent, 'הכתובת הועתקה')">📋 העתק כתובת</button>
+        </li>
+        <li>נכנסים לאתר <b><bdi>claude.ai</bdi></b>, ושם להגדרות. בוחרים <b><bdi>Connectors</bdi></b>, ואז <b><bdi>Add custom connector</bdi></b>.</li>
+        <li>בשם כותבים <b><bdi>Macro Tracker</bdi></b>, מדביקים את הכתובת, ולוחצים <b><bdi>Add</bdi></b>.</li>
+        <li>בשיחה חדשה כותבים מה אכלתם</li>
+      </ol>
+      <div class="info-note">הכתובת אישית — לא לשתף. היא מאפשרת רק להוסיף אוכל ולראות כמה נשאר.</div>
+    </div>
+  </div>
+</div>
+
 <!-- Popup: restore from backup -->
 <div class="modal-overlay" id="backupModal" onclick="closeInfo(event, 'backupModal')">
   <div class="modal-box mini-modal" onclick="event.stopPropagation()">
@@ -1872,6 +1897,7 @@
         <div class="set-body">
           <div class="set-hint">רק אתה רואה את הסעיף הזה.</div>
           <button class="set-btn" onclick="startOnboarding(true)">▶️ הצגת מסך הפתיחה (דמו)</button>
+          <button class="set-btn" onclick="openClaudeConnect()">🤖 חיבור Claude (ניסיון — רק אצלך)</button>
           <div class="set-label" style="margin-top:6px;">👥 משתמשים — לחץ על שם כדי לראות את הקוד שלו</div>
           <div class="set-row">
             <input type="text" id="newUserName" class="set-input" placeholder="שם">
@@ -1891,7 +1917,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.25';
+  const APP_VERSION = '1.26';
   /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
   const DAY_START_HOUR = 2;
   function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
@@ -4649,6 +4675,18 @@ ${location.origin}
     });
   }
 
+  /* === חיבור Claude === */
+  async function claudeConnectUrl() {
+    const bytes = new TextEncoder().encode('mcp:' + syncKey);
+    const hash = await crypto.subtle.digest('SHA-256', bytes);
+    const hex = Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
+    return `${location.origin}/api/mcp?key=${hex}`;
+  }
+  async function openClaudeConnect() {
+    document.getElementById('claudeUrl').textContent = await claudeConnectUrl();
+    openInfo('claudeModal');
+  }
+
   function lastSeenText(ts) {
     if (!ts) return 'עוד לא נכנס';
     const d = new Date(ts), now = new Date();
@@ -4908,7 +4946,38 @@ ${location.origin}
       updateDisplay();
     });
   }
-  runCloudStartupSync().then(() => { ensureDailyBackup(); checkAdminAccess(); });
+  /* מאכלים ש-Claude הוסיף: נמשכים מה"תיבה" בענן, נוספים לתפריט, ונמחקים מהתיבה */
+  let inboxBusy = false;
+  async function pullClaudeInbox() {
+    if (inboxBusy || !syncKey) return;
+    inboxBusy = true;
+    try {
+      const res = await fetch('/api/inbox', { cache: 'no-store', headers: apiHeaders() });
+      if (!res.ok) return;
+      const items = (await res.json()).items || [];
+      if (!items.length) return;
+      const known = new Set(logs.map(l => l.id).concat(archiveLogs.map(l => l.id)));
+      const fresh = items.filter(it => it && it.id && !known.has(it.id));
+      if (fresh.length) {
+        pushState(fresh.length === 1 ? `נוסף מ-Claude: ${fresh[0].name}` : `נוספו ${fresh.length} מנות מ-Claude`);
+        fresh.forEach(it => {
+          const logObj = { id: it.id, name: it.name, cal: Math.round(it.cal) || 0, pro: Math.round((it.pro || 0) * 10) / 10, date: it.date || getTodayString(), source: 'claude' };
+          logs.unshift(logObj);
+          archiveLogs.unshift({ ...logObj });
+        });
+        const last = fresh[fresh.length - 1];
+        showAddedFeedback({ id: last.id, name: (fresh.length > 1 ? `${fresh.length} מנות מ-Claude` : `🤖 ${last.name}`), cal: fresh.reduce((s, x) => s + (x.cal || 0), 0) });
+        renderLogs();
+        updateDisplay(); // שומר ומסנכרן לענן
+      }
+      await fetch('/api/inbox', { method: 'POST', headers: apiHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ ack: items.map(i => i.id) }) });
+    } catch (e) {
+    } finally { inboxBusy = false; }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullClaudeInbox(); });
+  setInterval(() => { if (document.visibilityState === 'visible') pullClaudeInbox(); }, 45000);
+
+  runCloudStartupSync().then(() => { ensureDailyBackup(); checkAdminAccess(); pullClaudeInbox(); });
 
   // אייפון: אם העמוד כולו זז (למשל אחרי סגירת מקלדת) — מחזירים אותו למקום כדי שהלחיצות למעלה יעבדו
   function pinPageToTop() {

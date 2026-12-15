@@ -1,3 +1,4 @@
 {
-  "crons": [{ "path": "/api/backup", "schedule": "0 1 * * *" }]
+  "crons": [{ "path": "/api/backup", "schedule": "0 1 * * *" }],
+  "functions": { "api/mcp.js": { "includeFiles": "base-food.js" } }
 }
