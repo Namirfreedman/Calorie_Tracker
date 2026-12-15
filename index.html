@@ -336,6 +336,8 @@
   #claudeModal .mini-modal { max-height: 90vh; }
   .claude-steps { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 10px; }
   .claude-steps .invite-code { margin: 6px 0; font-size: 0.68rem; }
+  .onb-claude { text-align: right; background: #f8fafc; border-radius: 14px; padding: 12px 12px 12px 6px; font-size: 0.86rem; line-height: 1.5; max-height: 46vh; overflow-y: auto; }
+  .onb-note { margin: 0; font-size: 0.75rem; color: var(--text-subtle); }
   .claude-intro { text-align: center; font-size: 0.95rem; line-height: 1.5; background: linear-gradient(135deg, #eef2ff, #f3edff); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; } /* נפתח מעל חלון ההגדרות */
   .backup-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
   .backup-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--card-border); background: #fff; cursor: pointer; text-align: right; touch-action: manipulation; }
@@ -1725,7 +1727,7 @@
     <button type="button" onclick="exitOnboardingDemo()">✕ יציאה</button>
   </div>
   <div class="onb-card">
-    <div class="onb-dots"><span></span><span></span><span></span></div>
+    <div class="onb-dots"><span></span><span></span><span></span><span></span></div>
 
     <div class="onb-step" data-step="0">
       <div class="onb-emoji">👋</div>
@@ -1758,6 +1760,29 @@
     </div>
 
     <div class="onb-step" data-step="2">
+      <div class="onb-emoji">🤖</div>
+      <h2>חיבור ל-Claude</h2>
+      <p class="onb-sub">רשות: אחרי החיבור כותבים ל-Claude "אכלתי..." והוא מוסיף לבד</p>
+      <div class="onb-claude">
+      <ol class="claude-steps">
+        <li>מעתיקים את הכתובת האישית שלך:
+          <div class="invite-code claude-url" onclick="copyText(this.textContent, 'הכתובת הועתקה')">...</div>
+          <button class="set-btn set-btn-save" onclick="copyClaudeUrl()">📋 העתק כתובת</button>
+        </li>
+        <li>באפליקציית Claude פותחים את התפריט בצד, איפה שכל השיחות, ולמטה לוחצים על <b><bdi>Connectors</bdi></b></li>
+        <li>לוחצים על <b>+</b> למעלה מימין ובוחרים <b><bdi>Add custom connector</bdi></b></li>
+        <li>מדביקים את הכתובת (<bdi>URL</bdi>), משנים את השם ל-<b><bdi>Macro Tracker</bdi></b> ושומרים</li>
+        <li>פותחים שיחה חדשה ומבקשים מ-Claude להוסיף משהו. תהנו!</li>
+      </ol>
+      </div>
+      <p class="onb-note">* אפשר לדלג. ההוראות תמיד נמצאות בהגדרות</p>
+      <div class="onb-nav">
+        <button class="onb-btn" onclick="onbGo(3)">המשך</button>
+        <button class="onb-btn onb-btn-ghost" onclick="onbGo(3)">דלג</button>
+      </div>
+    </div>
+
+    <div class="onb-step" data-step="3">
       <div class="onb-emoji">✅</div>
       <h2>הכול מוכן!</h2>
       <p class="onb-sub" id="onbSummary"></p>
@@ -1780,9 +1805,9 @@
           <div class="invite-code claude-url" onclick="copyText(this.textContent, 'הכתובת הועתקה')">...</div>
           <button class="set-btn set-btn-save" onclick="copyClaudeUrl()">📋 העתק כתובת</button>
         </li>
-        <li>באפליקציית Claude, בתוך שיחה, לוחצים למטה על <b><bdi>Connectors</bdi></b></li>
-        <li>לוחצים על <b><bdi>ADD CONNECTOR</bdi></b> ומדביקים את הכתובת</li>
-        <li>משנים את השם ל-<b><bdi>Macro Tracker</bdi></b> ושומרים</li>
+        <li>באפליקציית Claude פותחים את התפריט בצד, איפה שכל השיחות, ולמטה לוחצים על <b><bdi>Connectors</bdi></b></li>
+        <li>לוחצים על <b>+</b> למעלה מימין ובוחרים <b><bdi>Add custom connector</bdi></b></li>
+        <li>מדביקים את הכתובת (<bdi>URL</bdi>), משנים את השם ל-<b><bdi>Macro Tracker</bdi></b> ושומרים</li>
         <li>פותחים שיחה חדשה ומבקשים מ-Claude להוסיף משהו. תהנו!</li>
         <li>מעדכנים את נמיר שזה עבד! 🙌</li>
       </ol>
@@ -1905,9 +1930,9 @@
           <div class="invite-code claude-url" onclick="copyText(this.textContent, 'הכתובת הועתקה')">...</div>
           <button class="set-btn set-btn-save" onclick="copyClaudeUrl()">📋 העתק כתובת</button>
         </li>
-        <li>באפליקציית Claude, בתוך שיחה, לוחצים למטה על <b><bdi>Connectors</bdi></b></li>
-        <li>לוחצים על <b><bdi>ADD CONNECTOR</bdi></b> ומדביקים את הכתובת</li>
-        <li>משנים את השם ל-<b><bdi>Macro Tracker</bdi></b> ושומרים</li>
+        <li>באפליקציית Claude פותחים את התפריט בצד, איפה שכל השיחות, ולמטה לוחצים על <b><bdi>Connectors</bdi></b></li>
+        <li>לוחצים על <b>+</b> למעלה מימין ובוחרים <b><bdi>Add custom connector</bdi></b></li>
+        <li>מדביקים את הכתובת (<bdi>URL</bdi>), משנים את השם ל-<b><bdi>Macro Tracker</bdi></b> ושומרים</li>
         <li>פותחים שיחה חדשה ומבקשים מ-Claude להוסיף משהו. תהנו!</li>
       </ol>
           <div class="set-hint">הכתובת אישית, לא לשתף.</div>
@@ -1942,7 +1967,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.28';
+  const APP_VERSION = '1.29';
   /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
   const DAY_START_HOUR = 2;
   function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
@@ -2969,6 +2994,7 @@
     if (!(pro >= 0 && pro <= 400)) { alert('נא להזין יעד חלבון (0–400 גרם)'); return; }
     const names = { cut: 'חיטוב', bulk: 'מסה', maintain: 'שמירה' };
     document.getElementById('onbSummary').textContent = `${names[onbGoal]} · ${cal.toLocaleString()} קלוריות · ${pro} ג' חלבון ביום`;
+    fillClaudeUrls();
     onbGo(2);
   }
   function finishOnboarding() {
