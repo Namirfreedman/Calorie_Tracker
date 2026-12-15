@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { randomBytes } from "crypto";
-import { resolveMcpToken, redis, inboxKey, MCP_PUBLIC_KEY } from "./_users.js";
+import { resolveMcpToken, redis, inboxKey } from "./_users.js";
 
 // מחבר Claude (MCP, Streamable HTTP, תשובות JSON). כתובת: /api/mcp?key=<מפתח חיבור>
 // כלים: הוספת מאכל לתפריט של היום, סיכום היום, חיפוש במאגר. בלי מחיקה ובלי עריכה.
@@ -179,10 +179,6 @@ export default async function handler(req, res) {
 
   const user = await resolveMcpToken(req.query && req.query.key);
   if (!user) return res.status(401).json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "Invalid connection key" } });
-  // בשלב הניסיון — רק למנהל, עד שמשחררים לכולם
-  if (!user.isAdmin && (await redis(["GET", MCP_PUBLIC_KEY])) !== "1") {
-    return res.status(403).json({ jsonrpc: "2.0", id: null, error: { code: -32002, message: "Claude connection is not enabled for this user yet" } });
-  }
 
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch (e) { body = null; } }

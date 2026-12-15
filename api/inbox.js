@@ -1,4 +1,4 @@
-import { resolveUser, redis, inboxKey, MCP_PUBLIC_KEY } from "./_users.js";
+import { resolveUser, redis, inboxKey } from "./_users.js";
 
 // "תיבת דואר" של מאכלים ש-Claude הוסיף. האפליקציה מושכת אותם, מוסיפה לתפריט, ומאשרת.
 export default async function handler(req, res) {
@@ -16,9 +16,8 @@ export default async function handler(req, res) {
       const items = [];
       for (let i = 0; i < raw.length; i += 2) { try { items.push(JSON.parse(raw[i + 1])); } catch (e) {} }
       items.sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
-      const claudeEnabled = user.isAdmin || (await redis(["GET", MCP_PUBLIC_KEY])) === "1";
-      const claudePublic = (await redis(["GET", MCP_PUBLIC_KEY])) === "1";
-      return res.status(200).json({ items, claudeEnabled, claudePublic });
+      // חיבור Claude פתוח לכל המשתמשים
+      return res.status(200).json({ items, claudeEnabled: true, claudePublic: true, isAdmin: !!user.isAdmin });
     }
     if (req.method === "POST") {
       const ids = (req.body && Array.isArray(req.body.ack)) ? req.body.ack.filter((x) => typeof x === "string") : [];

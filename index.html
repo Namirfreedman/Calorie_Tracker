@@ -333,6 +333,7 @@
   .log-item-row.row-new { animation: rowNew 1.4s ease; }
   @keyframes rowNew { 0% { background: var(--tint-green-bg); transform: translateX(8px); } 25% { transform: translateX(0); } 100% { background: transparent; } }
   #backupModal, #claudeModal { z-index: 2600; }
+  #claudeModal .mini-modal { max-height: 90vh; }
   .claude-steps { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 10px; }
   .claude-steps .invite-code { margin: 6px 0; font-size: 0.68rem; }
   .claude-intro { text-align: center; font-size: 0.95rem; line-height: 1.5; background: linear-gradient(135deg, #eef2ff, #f3edff); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; } /* נפתח מעל חלון ההגדרות */
@@ -1780,10 +1781,12 @@
           <button class="set-btn set-btn-save" onclick="copyClaudeUrl()">📋 העתק כתובת</button>
         </li>
         <li>באפליקציית Claude, בתוך שיחה, לוחצים למטה על <b><bdi>Connectors</bdi></b></li>
-        <li>מוסיפים מחבר חדש ומדביקים את הכתובת</li>
+        <li>לוחצים על <b><bdi>ADD CONNECTOR</bdi></b> ומדביקים את הכתובת</li>
         <li>משנים את השם ל-<b><bdi>Macro Tracker</bdi></b> ושומרים</li>
+        <li>פותחים שיחה חדשה ומבקשים מ-Claude להוסיף משהו. תהנו!</li>
+        <li>מעדכנים את נמיר שזה עבד! 🙌</li>
       </ol>
-      <button class="set-btn" style="margin-top:12px;" onclick="closeClaudeIntro()">אחר כך — זה נמצא גם בהגדרות</button>
+      <button class="set-btn" style="margin-top:12px;" onclick="closeClaudeIntro()">מעדיפים אחר כך? ההוראות נמצאות בהגדרות!</button>
     </div>
   </div>
 </div>
@@ -1903,8 +1906,9 @@
           <button class="set-btn set-btn-save" onclick="copyClaudeUrl()">📋 העתק כתובת</button>
         </li>
         <li>באפליקציית Claude, בתוך שיחה, לוחצים למטה על <b><bdi>Connectors</bdi></b></li>
-        <li>מוסיפים מחבר חדש ומדביקים את הכתובת</li>
+        <li>לוחצים על <b><bdi>ADD CONNECTOR</bdi></b> ומדביקים את הכתובת</li>
         <li>משנים את השם ל-<b><bdi>Macro Tracker</bdi></b> ושומרים</li>
+        <li>פותחים שיחה חדשה ומבקשים מ-Claude להוסיף משהו. תהנו!</li>
       </ol>
           <div class="set-hint">הכתובת אישית, לא לשתף.</div>
         </div>
@@ -1919,8 +1923,6 @@
         <div class="set-body">
           <div class="set-hint">רק אתה רואה את הסעיף הזה.</div>
           <button class="set-btn" onclick="startOnboarding(true)">▶️ הצגת מסך הפתיחה (דמו)</button>
-          <button class="set-btn" onclick="openClaudeIntro(true)">▶️ הודעת העדכון של Claude (דמו)</button>
-          <button class="set-btn" id="btnClaudePublic" onclick="toggleClaudePublic()">🚀 שחרר חיבור Claude לכולם</button>
           <div class="set-label" style="margin-top:6px;">👥 משתמשים — לחץ על שם כדי לראות את הקוד שלו</div>
           <div class="set-row">
             <input type="text" id="newUserName" class="set-input" placeholder="שם">
@@ -1940,7 +1942,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.27';
+  const APP_VERSION = '1.28';
   /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
   const DAY_START_HOUR = 2;
   function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
@@ -5024,6 +5026,7 @@ ${location.origin}
       const res = await fetch('/api/inbox', { cache: 'no-store', headers: apiHeaders() });
       if (!res.ok) return;
       const j = await res.json();
+      if (j.isAdmin) localStorage.setItem('cal_seenClaudeIntro', '1'); // המנהל כבר מחובר
       applyClaudeAvailability(!!j.claudeEnabled, !!j.claudePublic);
       const items = j.items || [];
       if (!items.length) return;

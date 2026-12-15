@@ -102,8 +102,15 @@ export const inboxKey = (u) => `claude_inbox:${u.name}`;
 export async function resolveMcpToken(token) {
   if (typeof token !== "string" || token.length < 20) return null;
   if (process.env.APP_SECRET && same(token, mcpToken(process.env.APP_SECRET))) return userFor(null);
-  for (const u of await dbUsers()) {
+  const db = await dbUsers();
+  for (const u of db) {
     if (u.code && !u.blocked && same(token, mcpToken(u.code))) return userFor(u.id);
+  }
+  // משתמשים שהוגדרו ב-Vercel ועוד לא עברו לרשימה
+  const removed = (await redis(["SMEMBERS", REMOVED_KEY])) || [];
+  for (const { env, user } of envUsers()) {
+    if (db.some((u) => u.id === user.name) || removed.includes(user.name)) continue;
+    if (same(token, mcpToken(process.env[env]))) return user;
   }
   return null;
 }
