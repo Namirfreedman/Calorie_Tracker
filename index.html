@@ -1967,7 +1967,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.29';
+  const APP_VERSION = '1.30';
   /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
   const DAY_START_HOUR = 2;
   function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
@@ -3374,24 +3374,25 @@
   }
 
   function finalizePresetDomReorder(newCategory) {
-    const oldPresetsStr = JSON.stringify(presets);
-    const newPresets = [];
+    const placement = []; // [{ item, cat }] — בלי לשנות כלום לפני ההשוואה
+    const seen = new Set();
     document.querySelectorAll('.preset-list').forEach(listEl => {
       const cat = listEl.getAttribute('data-category');
       listEl.querySelectorAll('.preset-btn-wrapper').forEach(wrap => {
         const idx = parseInt(wrap.getAttribute('data-index'));
         const item = presets[idx];
-        if (item) {
-          item.cat = cat;
-          newPresets.push(item);
-        }
+        if (item && !seen.has(idx)) { seen.add(idx); placement.push({ item, cat }); }
       });
     });
+    presets.forEach((p, idx) => { if (!seen.has(idx)) placement.push({ item: p, cat: p.cat }); }); // רשת ביטחון
 
-    if (JSON.stringify(newPresets) === oldPresetsStr) return;
+    const before = JSON.stringify(presets.map(p => [p.name, p.cat]));
+    const after = JSON.stringify(placement.map(x => [x.item.name, x.cat]));
+    if (before === after) { renderPresets(); return; }
 
     pushState('סידור מנות במאגר');
-    presets = newPresets;
+    placement.forEach(({ item, cat }) => { item.cat = cat; });
+    presets = placement.map(x => x.item);
     renderPresets();
     saveData();
     showToast('סדר המנות עודכן!');
@@ -4121,21 +4122,14 @@
 
   function finalizeDomReorder(draggedRow) {
     const todayStr = getTodayString();
-    const newLogs = [];
-
-    let oldTodayCal = 0, oldTodayPro = 0;
-    logs.forEach(l => {
-      if ((l.date || todayStr) === todayStr && !isWorkoutEntry(l)) {
-        oldTodayCal += l.cal;
-        oldTodayPro += l.pro;
-      }
-    });
 
     // היום מופיע בשני חלונות (התפריט של היום + ההיסטוריה). לוקחים את הסדר מהחלון שבו גררו,
     // ואת המנה שנגררה — מהמקום שבו שוחררה.
+    // קודם מחשבים את הסדר והתאריכים החדשים *בלי לשנות כלום*, כדי שההשוואה והביטול יעבדו נכון.
     const draggedId = draggedRow ? draggedRow.getAttribute('data-id') : null;
     const droppedInToday = !!(draggedRow && draggedRow.closest('#todayMenuList'));
     const seen = new Set();
+    const placement = []; // [{ item, day }]
     document.querySelectorAll('.day-items-container').forEach(c => {
       const inTodayWindow = !!c.closest('#todayMenuList') || c.id === 'todayMenuList';
       const day = c.getAttribute('data-day');
@@ -4145,35 +4139,26 @@
         if (seen.has(id)) return;
         if (id === draggedId && row !== draggedRow) return;
         const item = logs.find(l => l.id === id);
-        if (item) {
-          seen.add(id);
-          item.date = day;
-          newLogs.push(item);
-          const arch = archiveLogs.find(a => a.id === id);
-          if (arch) arch.date = day;
-        }
+        if (item) { seen.add(id); placement.push({ item, day }); }
       });
     });
     // רשת ביטחון: מנה שלא נמצאה בשום חלון לא נמחקת
-    logs.forEach(l => { if (!seen.has(l.id)) newLogs.push(l); });
+    logs.forEach(l => { if (!seen.has(l.id)) placement.push({ item: l, day: l.date || todayStr }); });
 
-    if (JSON.stringify(newLogs) === JSON.stringify(logs)) return;
+    const before = JSON.stringify(logs.map(l => [l.id, l.date || todayStr]));
+    const after = JSON.stringify(placement.map(x => [x.item.id, x.day]));
+    if (before === after) { renderLogs(); return; } // באמת לא השתנה כלום
 
-    pushState('סידור מנות בהיסטוריה');
-    logs = newLogs;
-    let newTodayCal = 0, newTodayPro = 0;
-    logs.forEach(l => {
-      if ((l.date || todayStr) === todayStr && !isWorkoutEntry(l)) {
-        newTodayCal += l.cal;
-        newTodayPro += l.pro;
-      }
+    pushState('סידור מנות בהיסטוריה'); // לפני השינוי — כדי ש"חזור" יחזיר בדיוק למצב הקודם
+    placement.forEach(({ item, day }) => {
+      item.date = day;
+      const arch = archiveLogs.find(a => a.id === item.id);
+      if (arch) arch.date = day;
     });
-
-    eatenCal = Math.max(0, eatenCal - oldTodayCal + newTodayCal);
-    eatenPro = Math.max(0, Math.round((eatenPro - oldTodayPro + newTodayPro) * 10) / 10);
+    logs = placement.map(x => x.item);
 
     renderLogs();
-    updateDisplay();
+    updateDisplay(); // שומר במכשיר ומסנכרן לענן
   }
 
   function confirmStartEditLogItem(itemId) {
