@@ -338,6 +338,14 @@
   .claude-steps .invite-code { margin: 6px 0; font-size: 0.68rem; }
   .onb-claude { text-align: right; background: #f8fafc; border-radius: 14px; padding: 12px 12px 12px 6px; font-size: 0.86rem; line-height: 1.5; max-height: 46vh; overflow-y: auto; }
   .onb-note { margin: 0; font-size: 0.75rem; color: var(--text-subtle); }
+  #choiceModal { z-index: 2700; }
+  .choice-box { position: relative; text-align: center; padding-top: 26px; gap: 10px; }
+  .choice-x { position: absolute; top: 12px; inset-inline-start: 12px; width: 32px; height: 32px; border-radius: 50%; border: none; background: #f1f5f9; color: var(--text-muted); font-size: 0.95rem; font-weight: 900; cursor: pointer; }
+  .choice-icon { font-size: 2.2rem; line-height: 1; }
+  .choice-title { margin: 0; font-size: 1.15rem; font-weight: 900; color: var(--text-main); }
+  .choice-text { font-size: 0.9rem; line-height: 1.55; color: var(--text-muted); }
+  .choice-text b { color: var(--text-main); }
+  .choice-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
   .claude-intro { text-align: center; font-size: 0.95rem; line-height: 1.5; background: linear-gradient(135deg, #eef2ff, #f3edff); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; } /* נפתח מעל חלון ההגדרות */
   .backup-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
   .backup-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--card-border); background: #fff; cursor: pointer; text-align: right; touch-action: manipulation; }
@@ -1791,6 +1799,17 @@
   </div>
 </div>
 
+<!-- Popup: a question with explicit answers (no closing by tapping outside) -->
+<div class="modal-overlay" id="choiceModal">
+  <div class="modal-box mini-modal choice-box" onclick="event.stopPropagation()">
+    <button class="choice-x" onclick="closeChoice('x')" aria-label="סגור">✕</button>
+    <div class="choice-icon" id="choiceIcon">✅</div>
+    <h3 class="choice-title" id="choiceTitle"></h3>
+    <div class="choice-text" id="choiceText"></div>
+    <div class="choice-btns" id="choiceBtns"></div>
+  </div>
+</div>
+
 <!-- Popup: what's new — Claude connection (one time) -->
 <div class="modal-overlay" id="claudeModal" onclick="closeClaudeIntro(event)">
   <div class="modal-box mini-modal" onclick="event.stopPropagation()">
@@ -1967,7 +1986,7 @@
 
 <script>
   /* מספר גרסה — לעדכן בכל שינוי. מוצג בהגדרות, ובהודעה בפתיחה הראשונה של גרסה חדשה */
-  const APP_VERSION = '1.31';
+  const APP_VERSION = '1.32';
   /* היום מתחלף ב-02:00 (מה שנאכל בין 00:00 ל-02:00 שייך ליום הקודם) */
   const DAY_START_HOUR = 2;
   function appNow() { return new Date(Date.now() - DAY_START_HOUR * 3600000); }
@@ -1996,6 +2015,9 @@
 
   let baseCatOrder = JSON.parse(localStorage.getItem('cal_baseCatOrder') || '[]');
   let baseFoodOrder = JSON.parse(localStorage.getItem('cal_baseFoodOrder') || '{}');
+  /* היסטוריית יעדים: לכל יום מחושב הספייר לפי היעד שהיה בתוקף באותו יום */
+  let targetHistory = JSON.parse(localStorage.getItem('cal_targetHistory') || '[]'); // [{from:'YYYY-MM-DD', cal}]
+  let spareResetDate = localStorage.getItem('cal_spareResetDate') || '';             // ימים שלפני התאריך הזה לא נספרים בספייר
 
   let activePortionContext = null;
   /* מצב פתוח/סגור של קטגוריות במאגר — נשמר במכשיר ונשאר גם אחרי יציאה ועדכון */
@@ -2570,6 +2592,48 @@
      • יום חדש מקזז קודם את היתרות ההפוכות הכי ישנות (מ-3 הימים שלפניו).
      • יתרה של יום נשארת 3 ימים ואז נמחקת.
      • ימים בלי שום אוכל רשום לא נספרים. */
+  /* חלון שאלה: נסגר רק ב-X או בבחירה. onPick מקבל את מזהה הכפתור, או 'x' */
+  let choiceHandler = null;
+  function askChoice({ icon = '✅', title, html, buttons }, onPick) {
+    document.getElementById('choiceIcon').textContent = icon;
+    document.getElementById('choiceTitle').textContent = title;
+    document.getElementById('choiceText').innerHTML = html || '';
+    const box = document.getElementById('choiceBtns');
+    box.innerHTML = '';
+    buttons.forEach(b => {
+      const el = document.createElement('button');
+      el.className = 'set-btn' + (b.primary ? ' set-btn-save' : ' set-btn-cancel');
+      el.textContent = b.label;
+      el.onclick = () => closeChoice(b.id);
+      box.appendChild(el);
+    });
+    choiceHandler = onPick || null;
+    document.body.classList.add('modal-open');
+    document.getElementById('choiceModal').style.display = 'flex';
+  }
+  function closeChoice(id) {
+    document.getElementById('choiceModal').style.display = 'none';
+    document.body.classList.remove('modal-open');
+    const h = choiceHandler; choiceHandler = null;
+    if (h) h(id);
+  }
+
+  /* היעד שהיה בתוקף ביום מסוים */
+  function targetCalFor(date) {
+    let cal = null;
+    for (const h of targetHistory) { if (h.from <= date) cal = h.cal; }
+    if (cal === null && targetHistory.length) cal = targetHistory[0].cal;
+    return cal === null ? targetCal : cal;
+  }
+  /* רושם שמהיום יש יעד קלוריות חדש (בלי לשנות ימים שכבר עברו) */
+  function recordTargetChange(oldCal, newCal) {
+    const today = getTodayString();
+    if (!targetHistory.length) targetHistory.push({ from: '0000-01-01', cal: oldCal });
+    targetHistory = targetHistory.filter(h => h.from !== today);
+    targetHistory.push({ from: today, cal: newCal });
+    targetHistory.sort((a, b) => a.from.localeCompare(b.from));
+  }
+
   function getSpareLedger() {
     const todayStr = getTodayString();
     const source = (archiveLogs && archiveLogs.length > 0) ? archiveLogs : logs;
@@ -2583,13 +2647,15 @@
     dates.forEach(date => {
       const t = getDayTotals(date, source);
       if (!t.hasFood) return;
-      const initial = targetCal - t.eaten + t.burned;
+      const initial = targetCalFor(date) - t.eaten + t.burned;
       const entry = { date, initial, burned: t.burned, remaining: initial, offsets: [] };
+      // לפני איפוס הספייר: היום מוצג בהיסטוריה, אבל לא נספר ולא מקזז
+      if (spareResetDate && date < spareResetDate) { entry.remaining = 0; entry.wasReset = true; entries.push(entry); return; }
       let bal = initial;
       for (const e of entries) {
         if (bal === 0) break;
         const age = daysBetween(e.date, date);
-        if (age < 1 || age > SPARE_DAYS || e.remaining === 0) continue;
+        if (e.wasReset || age < 1 || age > SPARE_DAYS || e.remaining === 0) continue;
         if (Math.sign(e.remaining) === Math.sign(bal)) continue;
         const x = Math.min(Math.abs(e.remaining), Math.abs(bal));
         e.remaining -= Math.sign(e.remaining) * x;
@@ -2678,6 +2744,7 @@
       categoryOrder: JSON.parse(JSON.stringify(categoryOrder)),
       baseCatOrder: JSON.parse(JSON.stringify(baseCatOrder)),
       baseFoodOrder: JSON.parse(JSON.stringify(baseFoodOrder)),
+      targetHistory: JSON.parse(JSON.stringify(targetHistory)), spareResetDate,
       lastActiveDate,
       actionLabel
     });
@@ -2689,7 +2756,7 @@
     return {
       targetCal, targetPro, userGoalType, programStartDate,
       eatenCal, eatenPro, weeklyBank, logs, archiveLogs,
-      presets, categoryOrder, baseCatOrder, baseFoodOrder, lastActiveDate
+      presets, categoryOrder, baseCatOrder, baseFoodOrder, lastActiveDate, targetHistory, spareResetDate
     };
   }
 
@@ -2731,6 +2798,8 @@
     localStorage.setItem('cal_baseCatOrder', JSON.stringify(baseCatOrder));
     localStorage.setItem('cal_baseFoodOrder', JSON.stringify(baseFoodOrder));
     localStorage.setItem('cal_lastDate', lastActiveDate);
+    localStorage.setItem('cal_targetHistory', JSON.stringify(targetHistory));
+    localStorage.setItem('cal_spareResetDate', spareResetDate);
     localStorage.setItem('cal_lastModified', lastModified);
   }
 
@@ -2845,6 +2914,8 @@
     baseCatOrder = d.baseCatOrder ?? baseCatOrder;
     baseFoodOrder = d.baseFoodOrder ?? baseFoodOrder;
     lastActiveDate = d.lastActiveDate ?? lastActiveDate;
+    targetHistory = d.targetHistory ?? targetHistory;
+    spareResetDate = d.spareResetDate ?? spareResetDate;
 
     lastModified = ts;
     lastSavedJson = JSON.stringify(buildPayload());
@@ -3930,6 +4001,7 @@
     if (e.burned > 0) first += ` (כולל אימון <bdi dir="ltr">+${e.burned.toLocaleString()}</bdi>)`;
     notes.push(first);
     e.offsets.forEach(o => notes.push(`🔄 קוזז <bdi dir="ltr">${o.amount.toLocaleString()}</bdi> מול ${dayName(o.with)}`));
+    if (e.wasReset) notes.push('↺ הספייר אופס — היום הזה לא נספר');
     if (e.remaining !== 0) {
       notes.push(e.isActive
         ? `⏳ נשאר <bdi dir="ltr">${sign(e.remaining)}</bdi> · ${getSpareExpiryLabel(e.date)}`
@@ -3994,7 +4066,9 @@
       } else {
         const e = ledgerMap[dStr];
         if (e) {
-          if (!e.isActive) {
+          if (e.wasReset) {
+            bankIndicatorHtml = `<span class="bank-pill-mini expired-gray">אופס</span>`;
+          } else if (!e.isActive) {
             bankIndicatorHtml = `<span class="bank-pill-mini expired-gray">${e.remaining === 0 ? 'מאוזן' : 'נמחק'}</span>`;
           } else if (e.remaining > 0) {
             bankIndicatorHtml = `<span class="bank-pill-mini active-pos"><span>עודף</span><span class="num-span">+${e.remaining.toLocaleString()}</span></span>`;
@@ -4465,6 +4539,7 @@
       categoryOrder: JSON.parse(JSON.stringify(categoryOrder)),
       baseCatOrder: JSON.parse(JSON.stringify(baseCatOrder)),
       baseFoodOrder: JSON.parse(JSON.stringify(baseFoodOrder)),
+      targetHistory: JSON.parse(JSON.stringify(targetHistory)), spareResetDate,
       lastActiveDate,
       actionLabel: actionDesc
     });
@@ -4489,6 +4564,7 @@
       categoryOrder: JSON.parse(JSON.stringify(categoryOrder)),
       baseCatOrder: JSON.parse(JSON.stringify(baseCatOrder)),
       baseFoodOrder: JSON.parse(JSON.stringify(baseFoodOrder)),
+      targetHistory: JSON.parse(JSON.stringify(targetHistory)), spareResetDate,
       lastActiveDate,
       actionLabel: actionDesc
     });
@@ -4511,6 +4587,8 @@
     baseCatOrder = st.baseCatOrder || baseCatOrder;
     baseFoodOrder = st.baseFoodOrder || baseFoodOrder;
     lastActiveDate = st.lastActiveDate || lastActiveDate;
+    if (st.targetHistory) targetHistory = st.targetHistory;
+    if (st.spareResetDate !== undefined) spareResetDate = st.spareResetDate;
 
     if (editingPresetIndex >= 0) cancelEditPreset();
     if (editingLogIndex >= 0) cancelLogEdit();
@@ -4550,6 +4628,7 @@
     if (!confirm(`לשמור את השינויים?\n\n${lines.join('\n')}`)) return;
 
     pushState('עדכון יעדים ומטרות');
+    if (newCal !== targetCal) recordTargetChange(targetCal, newCal); // ימים שעברו נשארים לפי היעד הישן
     targetCal = newCal;
     targetPro = newPro;
     userGoalType = newGoal;
@@ -4558,7 +4637,30 @@
     applyUserGoalBadge();
     document.getElementById('setSec_goals').classList.remove('open');
     updateDisplay();
-    showToast('היעדים נשמרו');
+    closeSettingsModal();
+
+    const spare = getSpareLedger().spare;
+    if (spare === 0) {
+      askChoice({ icon: '✅', title: 'המטרות עודכנו', html: lines.join('<br>'), buttons: [{ id: 'ok', label: 'סגור', primary: true }] });
+      return;
+    }
+    const spareTxt = `<b dir="ltr">${spare > 0 ? '+' : '−'}${Math.abs(spare).toLocaleString()}</b>`;
+    askChoice({
+      icon: '✅', title: 'המטרות עודכנו',
+      html: `${lines.join('<br>')}<br><br>יש לך כרגע ספייר של ${spareTxt} קל׳ מהימים האחרונים. מה לעשות איתו?`,
+      buttons: [{ id: 'keep', label: 'להמשיך להתחשב בו', primary: true }, { id: 'reset', label: 'לאפס את הספייר' }],
+    }, (pick) => {
+      if (pick === 'reset') resetSpareNow('איפוס ספייר');
+    });
+  }
+
+  /* איפוס ספייר: ימים שלפני היום לא נספרים יותר (ההיסטוריה נשארת) */
+  function resetSpareNow(label) {
+    pushState(label || 'איפוס ספייר');
+    spareResetDate = getTodayString();
+    renderLogs();
+    updateDisplay();
+    showToast('הספייר אופס');
   }
 
   /* ביטול: מחזיר את השדות לערכים השמורים וסוגר את הסעיף */
@@ -4942,6 +5044,8 @@ ${location.origin}
           baseCatOrder = d.baseCatOrder || [];
           baseFoodOrder = d.baseFoodOrder || {};
           lastActiveDate = d.lastActiveDate || getTodayString();
+          targetHistory = d.targetHistory || [];
+          spareResetDate = d.spareResetDate || '';
 
           syncDateInputsFromStorage();
           applyUserGoalBadge();
@@ -5063,7 +5167,56 @@ ${location.origin}
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullClaudeInbox(); });
   setInterval(() => { if (document.visibilityState === 'visible') pullClaudeInbox(); }, 45000);
 
-  runCloudStartupSync().then(() => { ensureDailyBackup(); checkAdminAccess(); pullClaudeInbox(); });
+  /* חד-פעמי: מי ששינה יעד לפני שהייתה היסטוריית יעדים — הספייר חושב לפי היעד החדש גם לימים שלפני.
+     מוצאים את היעד הקודם (מהיסטוריית "חזור" או מהגיבויים) ושואלים מה לעשות. */
+  async function findPreviousTarget() {
+    for (let i = historyStack.length - 1; i >= 0; i--) {
+      const h = historyStack[i];
+      if (h.actionLabel === 'עדכון יעדים ומטרות' && h.targetCal && h.targetCal !== targetCal) return h.targetCal;
+    }
+    try {
+      const res = await fetch('/api/backup?list=1', { cache: 'no-store', headers: apiHeaders() });
+      if (!res.ok) return null;
+      const dates = ((await res.json()).backups || []).slice(0, 5);
+      for (const date of dates) {
+        const r = await fetch('/api/backup?date=' + encodeURIComponent(date), { cache: 'no-store', headers: apiHeaders() });
+        const d = r.ok ? (await r.json()).result : null;
+        if (d && d.targetCal && Number(d.targetCal) !== targetCal) return Number(d.targetCal);
+      }
+    } catch (e) {}
+    return null;
+  }
+  async function maybeAskTargetFix() {
+    if (targetHistory.length || localStorage.getItem('cal_targetFixChecked')) return;
+    if (document.getElementById('onboarding').style.display === 'flex' || lastModified === 0) return;
+    const prev = await findPreviousTarget();
+    if (!prev) { localStorage.setItem('cal_targetFixChecked', '1'); return; }
+    if (targetHistory.length) return;
+    askChoice({
+      icon: '🎯', title: 'שינית את יעד הקלוריות',
+      html: `היעד הקודם שלך היה <b>${prev.toLocaleString()}</b> והחדש הוא <b>${targetCal.toLocaleString()}</b>.<br>
+             בגלל שינוי היעד, הספייר חושב לפי היעד החדש גם לימים שלפני השינוי.`,
+      buttons: [
+        { id: 'fix', label: `לאפס את הספייר ולהשאיר לימים הקודמים את היעד הישן (${prev.toLocaleString()})`, primary: true },
+        { id: 'keep', label: 'להמשיך כרגיל' },
+      ],
+    }, (pick) => {
+      if (pick === 'x') return; // ✕ = להחליט אחר כך: ישאל שוב בפתיחה הבאה
+      pushState(pick === 'fix' ? 'תיקון יעד ואיפוס ספייר' : 'המשך עם היעד החדש');
+      const today = getTodayString();
+      if (pick === 'fix') {
+        targetHistory = [{ from: '0000-01-01', cal: prev }, { from: today, cal: targetCal }];
+        spareResetDate = today;
+      } else {
+        targetHistory = [{ from: '0000-01-01', cal: targetCal }];
+      }
+      renderLogs();
+      updateDisplay(); // שומר ומסנכרן — לא ישאל שוב גם במכשיר אחר
+      showToast(pick === 'fix' ? 'הספייר אופס' : 'ממשיכים כרגיל');
+    });
+  }
+
+  runCloudStartupSync().then(() => { ensureDailyBackup(); checkAdminAccess(); pullClaudeInbox(); setTimeout(maybeAskTargetFix, 800); });
 
   // אייפון: אם העמוד כולו זז (למשל אחרי סגירת מקלדת) — מחזירים אותו למקום כדי שהלחיצות למעלה יעבדו
   function pinPageToTop() {

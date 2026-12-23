@@ -36,8 +36,15 @@ async function loadInbox(user) {
   return out;
 }
 
-// אותו חישוב ספייר כמו באפליקציה
-function spareOf(entriesSrc, targetCal, today) {
+// אותו חישוב ספייר כמו באפליקציה: יעד לפי היום, וימים שלפני איפוס לא נספרים
+function targetFor(d, date) {
+  const hist = Array.isArray(d.targetHistory) ? d.targetHistory : [];
+  let cal = null;
+  for (const h of hist) if (h.from <= date) cal = h.cal;
+  if (cal === null && hist.length) cal = hist[0].cal;
+  return cal === null ? (Number(d.targetCal) || 1800) : cal;
+}
+function spareOf(entriesSrc, d, today) {
   const byDay = {};
   for (const l of entriesSrc) {
     const d = l.date; if (!d || d >= today) continue;
@@ -49,7 +56,8 @@ function spareOf(entriesSrc, targetCal, today) {
   const entries = [];
   for (const date of Object.keys(byDay).sort()) {
     const t = byDay[date]; if (!t.food) continue;
-    let bal = targetCal - t.eaten + t.burned;
+    if (d.spareResetDate && date < d.spareResetDate) continue;
+    let bal = targetFor(d, date) - t.eaten + t.burned;
     for (const e of entries) {
       if (bal === 0) break;
       const age = daysBetween(e.date, date);
@@ -116,7 +124,7 @@ async function callTool(user, name, args) {
     const todays = [...source, ...pending].filter((l) => l.date === today);
     let eaten = 0, protein = 0, burned = 0;
     for (const l of todays) { if (isWorkout(l)) burned += Math.abs(l.cal || 0); else { eaten += l.cal || 0; protein += l.pro || 0; } }
-    const spare = spareOf(source, targetCal, today);
+    const spare = spareOf(source, d, today);
     const budget = targetCal + spare + burned;
     protein = Math.round(protein * 10) / 10;
     return text(JSON.stringify({
